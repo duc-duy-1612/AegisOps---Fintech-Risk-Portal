@@ -1,102 +1,85 @@
-# NỘI DUNG 10 TRANG SLIDE THUYẾT TRÌNH CHUNG KẾT: AEGISOPS
-*(Lưu ý quy chế: Tối đa 10 trang, định dạng PDF, dùng cho vòng Chung kết và không được chỉnh sửa sau khi nộp)*
+# BẢN TRÌNH CHIẾU CHUNG KẾT: AEGISOPS — ĐỘI THI NDK
+*(10 trang theo đúng bố cục: Slide 1 Trang bìa • Slides 2–9 Nội dung cốt lõi • Slide 10 Cảm ơn — đồng bộ 100% với `PITCH_DECK_10_SLIDES.pdf`)*
 
 ---
 
-## SLIDE 1: TRANG BÌA & TUYÊN NGÔN GIÁ TRỊ
-- **Tên sản phẩm:** **AEGISOPS** — *AI-Powered Fintech Fraud, Cyber Defense & Real-Time User Protection Workspace*
-- **Khẩu hiệu:** *"Từ điều tra thủ công rời rạc sang quy trình khép kín có kiểm định — Chuyển hóa công cụ định lượng và Trợ lý AI thành lá chắn bảo vệ Ví người dùng."*
-- **Phủ trọn 3 Chủ đề Cuộc thi:**
-  1. **Trợ lý AI:** Hỗ trợ điều tra đa nguồn, tổng hợp hồ sơ có kiểm định tham chiếu mã bằng chứng & đề xuất Playbook dưới sự phê duyệt của chuyên viên.
-  2. **An ninh mạng:** Truy vết chiếm đoạt tài khoản (Persistent ATO), đánh cắp phiên & tấn công Race Condition (TOCTOU) / giả mạo Webhook HMAC.
-  3. **Chống lừa đảo:** Hỗ trợ đọc ảnh chụp đoạn chat thao túng tâm lý (APP Fraud), giải mã VietQR EMVCo cục bộ & kích hoạt Lá chắn Ví người dùng mô phỏng.
+## SLIDE 1 — TRANG BÌA
+- **Cuộc thi:** MoMo Tech Contest 2026 • Imagine the Future Workspace
+- **Tên sản phẩm:** **AEGISOPS** — Không gian Làm việc AI Phòng vệ Fintech
+- **Slogan:** *"Phát hiện lừa đảo trong vài giây — đồng hành cùng đội ngũ Fintech bảo vệ người dùng Ví và Tiểu thương trước khi mất tiền."*
+- **Chủ đề:** Trợ lý AI • An ninh mạng • Chống lừa đảo
+- **Đội thi:** **NDK**
 
 ---
 
-## SLIDE 2: ĐỐI TƯỢNG NGƯỜI DÙNG & 4 NỖI ĐAU THỰC TẾ TRONG FINTECH
-- **Đối tượng Người dùng Kép (Dual Personas):**
-  - *Trực tiếp (Primary):* Đội ngũ Vận hành Rủi ro, Chống gian lận & An ninh mạng Fintech (**Risk Ops / Fraud Analysts / SecOps L1–L2**).
-  - *Hưởng lợi trực tiếp (Downstream):* **Người dùng cá nhân & Tiểu thương** trên Ví điện tử.
-- **4 Điểm nghẽn Chí mạng Hiện nay:**
-  1. **Phân mảnh công cụ (Alert Fatigue):** Chuyên viên phải mở 6–7 màn hình rời rạc (Ledger, Auth Log, Graph, API Log, ảnh Ticket CSKH), mất **20–40 phút/vụ**.
-  2. **Tốc độ tẩu tán tiền tính bằng giây:** Tội phạm dùng bot chia nhỏ tiền (*Smurfing*) qua cụm tài khoản rác (*Mule Ring*) trước khi con người kịp tra cứu xong.
-  3. **Điểm mù trước Lừa đảo Thao túng Tâm lý (APP Fraud):** Chính nạn nhân tự mở điện thoại thật, tự quét khuôn mặt chuyển tiền cho kẻ giả danh Công an/Shipper.
-  4. **Ác mộng "Khóa oan khách hàng thật" (False Positives):** Rule cứng khóa nhầm khách chuyển tiền viện phí ban đêm trên điện thoại mới.
+## SLIDE 2 — AI ĐANG CHỊU TỔN THẤT MỖI NGÀY TRONG THANH TOÁN SỐ?
+- **Người dùng Trực tiếp — Đội ngũ Vận hành Rủi ro & An ninh Fintech:**
+  - Phải mở cùng lúc 6–7 màn hình rời rạc, mất 20–40 phút cho mỗi vụ việc.
+  - Quá tải cảnh báo mỗi ngày, dễ bỏ sót những vụ lừa đảo chung đường dây.
+  - Áp lực vừa xử lý nhanh, vừa duyệt chặt 2 lớp và báo cáo tuân thủ ngân hàng.
+- **Người được Bảo vệ Trực tiếp — Người dùng Ví Cá nhân & Tiểu thương:**
+  - Người dùng cá nhân dễ sập bẫy giả danh Công an, Shipper qua điện thoại hoặc quét nhầm mã QR bị tráo tên.
+  - Tiểu thương mất tiền oan vì ảnh hóa đơn chuyển khoản chỉnh sửa ngay tại quầy.
+  - Khách hàng trung thực lại dễ bị khóa nhầm khi đang chuyển gấp tiền viện phí ban đêm trên điện thoại mới.
+- **3 Nỗi đau cốt lõi:** Tiền tẩu tán trong vài phút • Nạn nhân tự tay chuyển tiền • Luật cứng dễ khóa nhầm.
 
 ---
 
-## SLIDE 3: VÌ SAO QUYẾT ĐỊNH 2345/QĐ-NHNN VẪN CẦN AEGISOPS?
-- **Bối cảnh Pháp lý Hiện hành:** Quyết định 2345/QĐ-NHNN (phân loại theo nhóm giao dịch Loại C/D: chuyển tiền cá nhân `>10M/lần` hoặc cộng dồn `T_ksth >20M/ngày`, thanh toán hàng hóa/dịch vụ hợp pháp `>100M`, kích hoạt lần đầu/thiết bị mới), Thông tư 50/2024/TT-NHNN (sửa đổi, bổ sung bởi Thông tư 77/2025/TT-NHNN hiệu lực 01/03/2026) và Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 + Nghị định 356/2025/NĐ-CP (hiệu lực 01/01/2026, Điều 42 bãi bỏ NĐ 13/2023/NĐ-CP).
-- **3 Lỗ hổng Tội phạm dùng để "Lách" Sinh trắc học:**
-  1. **Thao túng tâm lý thời gian thực (In-Call Coercion):** Giữ nạn nhân trong cuộc gọi đe dọa kéo dài và hướng dẫn nạn nhân paste STK rồi tự quét FaceID của chính mình.
-  2. **Tráo mã VietQR (NAPAS Name-Check Mismatch):** Gửi ảnh QR ghi tên doanh nghiệp/cổng hoàn tiền nhưng payload EMVCo bên trong trỏ về tài khoản cá nhân Mule.
-  3. **Chiếm đoạt Phiên sau xác thực (Persistent Session Hijack & Token Replay)** trên thiết bị giả lập và khai thác xung đột đồng thời (*Race Condition TOCTOU*).
+## SLIDE 3 — ĐÃ CÓ XÁC THỰC KHUÔN MẶT, VÌ SAO NGƯỜI DÙNG VẪN MẤT TIỀN?
+1. **Thao túng qua Cuộc gọi (Chống lừa đảo):** Kẻ gian dọa nạt kéo dài nhiều phút để chính nạn nhân tự dán số tài khoản và tự quét khuôn mặt → *AegisOps nhận diện cuộc gọi lạ, mạng lưới nhiều nạn nhân và đọc ảnh tin nhắn để cảnh báo kịp thời.*
+2. **Tráo Mã QR & Hóa đơn Giả (Ví & Tiểu thương):** Mã QR gắn tên uy tín nhưng tiền về tài khoản lạ; sửa ảnh hóa đơn 1.000đ thành 15 triệu đồng → *AegisOps kiểm tra tên người nhận thật ẩn trong VietQR và đối chiếu hóa đơn trực tiếp với sổ cái gốc kèm loa báo tiền.*
+3. **Chiếm Tài khoản & Lỗi Hệ thống (An ninh mạng):** Duy trì phiên đăng nhập trái phép trên máy giả lập để chia nhỏ tiền, hoặc gửi dồn dập hàng chục yêu cầu trong tích tắc → *AegisOps phát hiện phiên bất thường sau đổi mật khẩu, cụm dùng chung máy giả lập và chặn ngay yêu cầu trùng lặp.*
+- **Bám sát định hướng pháp lý:** Quyết định 2345/QĐ-NHNN • Thông tư 50/2024 & Thông tư 77/2025 • Luật Bảo vệ Dữ liệu Cá nhân 91/2025.
 
 ---
 
-## SLIDE 4: GIẢI PHÁP ĐỘT PHÁ — VÒNG KHÉP KÍN 2 CHIỀU ĐỊNH LƯỢNG & LÁ CHẮN MÔ PHỎNG
-- **Chiều 1 (Từ Ví Người dùng → Bàn làm việc Fintech):**
-  - Cảm biến hành vi trên Ví (*In-Call Telemetry + Clipboard Paste + VietQR Inspector*) hoặc nút báo cáo khẩn cấp đẩy sự cố trực tiếp về Hàng đợi AegisOps.
-- **Chiều 2 (Từ Bàn làm việc Fintech → Lá chắn Ví Người dùng):**
-  - **Bước 1:** 5 Công cụ Deterministic Forensics + Trợ lý Gemini Multimodal tự động tổng hợp dữ liệu, vẽ đồ thị mạng lưới và gắn mã bằng chứng hợp lệ.
-  - **Bước 2 (1-Click Human-in-the-Loop):** Chuyên viên L1 đề xuất / Quản lý L2 duyệt Playbook theo cơ chế kiểm soát kép 4-Eyes.
-  - **Bước 3:** Luật bảo vệ kích hoạt ngay trên Ví mô phỏng cục bộ, chặn giao dịch (`BLOCKED`) hoặc tạm giữ làm nguội (`HELD`, không trừ tiền) kèm **Thẻ Gỡ bùa Thao túng Tâm lý**.
+## SLIDE 4 — MỘT MÀN HÌNH DUY NHẤT: TỪ PHÁT HIỆN ĐẾN CHẶN GIAO DỊCH TRONG 1 CHẠM
+1. **Gom đủ bằng chứng về cùng một chỗ:** Lịch sử giao dịch, sơ đồ dòng tiền liên kết, nhật ký đăng nhập, ảnh tin nhắn và mã VietQR.
+2. **AI phân tích & giải thích rõ bằng tiếng Việt:** Chấm điểm rủi ro minh bạch, vẽ mạng lưới tài khoản rác, gắn thẻ bấm đối chiếu thẳng về bằng chứng gốc và hỗ trợ hỏi đáp.
+3. **Chuyên viên duyệt 2 lớp chuẩn ngân hàng:** Đề xuất và phê duyệt 1 chạm; hỗ trợ gom nhóm xử lý đồng loạt các vụ chung đường dây.
+4. **Bật lá chắn Ví 3 Màu & hỗ trợ thu hồi tiền:** Chặn lệnh chuyển mới vào tài khoản lừa đảo, tạm giữ giúp khách bình tĩnh lại và hỗ trợ hoàn tiền giao dịch đã phát sinh.
+- **Minh họa:** Ảnh chụp thật chế độ Xem Song song (chặn ngay 18 triệu đồng trên Ví MoMo mô phỏng).
 
 ---
 
-## SLIDE 5: KIẾN TRÚC LAI ĐỊNH LƯỢNG GỐC + TRỢ LÝ AI (HYBRID DETERMINISTIC + AI-ASSISTED)
-- **Tầng 1 — Deterministic Forensics Engine (Pure TypeScript — Quyết định gốc):**
-  - Tính toán nhất quán số tiền, truy vết đồ thị BFS đa nạn nhân, kiểm tra cờ `survived_credential_reset`, đếm xung đột mili-giây (`12 req/100ms`) và xác thực chữ ký HMAC.
-- **Tầng 2 — Gemini Multimodal Investigation Assistant (`gemini-3.5-flash-lite` / cấu hình dự phòng `gemini-3.1-flash-lite`):**
-  - Hỗ trợ đọc ảnh chụp màn hình đoạn chat lừa đảo / hóa đơn tiểu thương (Vision OCR), diễn giải nguyên nhân gốc bằng tiếng Việt và trả lời Q&A cho chuyên viên (kèm phòng vệ prompt-injection & không thể ghi đè quyết định rủi ro gốc).
-- **Tầng 3 — Deterministic Citation Reference Validator (`validateAndRepairCitations`):**
-  - Kiểm định tính tồn tại của mã bằng chứng trích dẫn (`TXN-*`, `LOG-*`, `DEV-*`, `EVT-*`, `EVD-*`) thuộc đúng vụ án (loại bỏ mã không tồn tại; chuyên viên vẫn rà soát ngữ nghĩa nội dung gốc).
+## SLIDE 5 — AI HIỂU SÂU HÌNH ẢNH VÀ NGỮ CẢNH — NHƯNG KHÔNG BAO GIỜ ĐOÁN MÒ SỐ LIỆU
+- **Lớp 1 — Phân tích Định lượng (Nắm quyền chấm điểm gốc):** Đo đột biến dòng tiền, truy vết mạng lưới nhiều nạn nhân, nhận diện chia nhỏ tiền và chiếm phiên — ổn định, nhất quán, không bị đánh lừa bằng câu chữ.
+- **Lớp 2 — Trợ lý AI Google Gemini (Đa phương thức):** Đọc hiểu ảnh chụp tin nhắn lừa đảo & hóa đơn tiểu thương, tự bóc tách thông tin từ dữ liệu mới, tóm tắt hồ sơ và giải đáp tiếng Việt cho chuyên viên.
+- **Lớp 3 — Kiểm định & Dự phòng (Chống suy diễn & chạy liên tục):** Tự đối chiếu mọi trích dẫn AI nêu ra với dữ liệu gốc, chống cài lệnh đánh lừa và dự phòng nhiều tầng để lá chắn luôn hoạt động.
 
 ---
 
-## SLIDE 6: THUẬT TOÁN ĐỊNH LƯỢNG & CHỐNG KHÓA OAN (HUMAN-CENTERED AI)
-- **4 Chỉ số Đồ thị & Thống kê Thời gian thực:**
-  1. **Z-Score Deviation ($Z = \frac{X - \mu}{\sigma}$):** Đo độ lệch đột biến giá trị giao dịch so với lịch sử cá nhân.
-  2. **Smurfing Entropy Index ($S = 1 - CV \in [0, 1]$):** Phát hiện hành vi chia nhỏ tiền đều nhau để rửa tiền (ví dụ 3 lệnh 16M liên tiếp đạt Entropy `0.99`).
-  3. **Bipartite Device Clustering:** Hệ số gom cụm nhiều tài khoản Mule cùng đăng nhập trên 1 mã thiết bị giả lập (`DEV-EMU-666`).
-  4. **Cross-Victim Fan-In:** Số nạn nhân độc lập cùng chuyển tiền vào 1 tài khoản đích trong cửa sổ thời gian ngắn.
-- **Mô hình Phân rã Trọng số SHAP-like (Risk Boosters `+đ` vs. Trust Dampeners `-đ`):**
-  - Áp dụng trọng số giảm trừ tin cậy (`-22đ` Đơn vị y tế uy tín, `-16đ` FaceID + NFC CCCD chính chủ) giúp kéo điểm rủi ro ca đóng viện phí đêm từ `52đ` xuống **`14/100 (An toàn — Không khóa oan khách hàng)`**.
+## SLIDE 6 — CHẶN ĐÚNG KẺ LỪA ĐẢO — KHÔNG KHÓA OAN KHÁCH HÀNG THẬT LÚC KHẨN CẤP
+- **Chặn đúng — Giả danh Công an (95/100 • Chặn ngay):** Vừa nghe cuộc gọi lạ 19 phút vừa dán số tài khoản (+30 điểm) • 3 nạn nhân liên tiếp đổ tiền về 1 tài khoản chung máy giả lập (+35 điểm) • Ảnh lệnh bắt giữ giả & link giả mạo (+30 điểm).
+- **Bảo vệ đúng — Đóng viện phí 23:45 đêm (14/100 • An toàn):** Chuyển 35 triệu ban đêm trên máy mới (+52 điểm), nhưng tự động giảm trừ nhờ tài khoản Bệnh viện Quốc tế uy tín (-22 điểm) và xác thực chính chủ (-16 điểm).
+- Chuyên viên xem đối chứng "Luật cũ vs. AegisOps" trên Tổng quan và lưu hoặc thu hồi quy tắc phản hồi bất kỳ lúc nào.
 
 ---
 
-## SLIDE 7: TRẢI NGHIỆM SẢN PHẨM & 5 KỊCH BẢN THỰC CHIẾN LIVE
-- **Giao diện OLED Dark Command Center + Chế độ Song song (Side-by-Side Split-Screen):** Đặt Bàn làm việc Fintech và Điện thoại Ví Người dùng cạnh nhau trên cùng 1 màn hình.
-- **5 Kịch bản Kiểm chứng Toàn diện:**
-  1. **`ALT-APP-003` (APP Fraud Giả Công an):** Đọc ảnh chat + phát hiện đang nghe cuộc gọi lạ 19 phút → Bật lá chắn chặn nạn nhân tiếp theo trên Ví.
-  2. **`ALT-ATO-001` (Cyber ATO & Mule Ring):** Phiên sống sót sau đổi mật khẩu + chia nhỏ 48M qua 3 TK Mule dùng chung máy giả lập.
-  3. **`ALT-BLG-002` (Business Logic Race TOCTOU):** 12 request đồng thời/140ms nhân bản voucher + giả mạo callback thiếu HMAC.
-  4. **`ALT-FPR-004` (Smart False Positive):** Bảo vệ khách VIP đóng viện phí cấp cứu lúc 23:45 đêm không bị khóa oan.
-  5. **`Live Multimodal Sandbox`:** Thư viện 3 ảnh lừa đảo mẫu 1-chạm + cho phép BGK tải ảnh chụp màn hình lên để Gemini Vision OCR hỗ trợ bóc tách STK và dựng đồ thị động.
+## SLIDE 7 — CHẶN HÓA ĐƠN GIẢ TẠI QUẦY THU NGÂN — TỰ KIỂM THỬ MỌI TÌNH HUỐNG MỚI
+- **Dành cho Tiểu thương:** AI chỉ đọc chữ trên ảnh hóa đơn; kết luận *"đã nhận tiền hay chưa"* luôn đối chiếu trực tiếp với Sổ cái gốc. Phát hiện đủ 5 tình huống (đúng tiền, sửa 1.000đ thành 15 triệu, mã không tồn tại, giao dịch bị chặn, chuyển nhầm tài khoản khác) kèm Loa báo tiếng Việt; chặn định dạng ảnh không an toàn và không lưu ảnh gốc.
+- **Dữ liệu Động 100%:** Biểu mẫu Kiểm thử 4 Phần tự tính lại điểm tức thì; hỗ trợ tự dán tin nhắn, tải ảnh từ máy tính, dán mã VietQR bất kỳ hoặc nạp danh sách file CSV.
+- **Minh họa:** Ảnh chụp thật Chế độ Tiểu thương.
 
 ---
 
-## SLIDE 8: KIẾN TRÚC KỸ THUẬT CHỊU LỖI & ĐỐI CHIẾU PHÁP LÝ MINH BẠCH
-- **Clean Architecture 4 Lớp (`domain` → `application` → `infrastructure` → `presentation`):** Kiểm thử tự động toàn diện (Unit/Integration Vitest + Playwright Chromium E2E) bao phủ Sổ cái Kép & Clawback GD đã hạch toán, Merchant Vision & Soundbox mô phỏng, Quét Link Phishing/.APK, EMVCo TLV VietQR Parser cục bộ, Batch Triage 1-Chạm, Adaptive HITL & Maker–Checker L1/L2.
-- **Enterprise SaaS App Shell 5 Phân hệ:** Menu dọc thu gọn, Tag Box lọc nhanh, Dashboard Tổng quan (KPI thực đo, không cộng ảo), Biểu mẫu Hồ sơ 4 Phần tính toán động & Chế độ giả lập vai trò Demo L1/L2/End-User.
-- **Session Isolation & Persistence Architecture:** Cô lập phiên ký HMAC `HttpOnly` (`SessionDeltaSnapshot`) và sẵn sàng bộ chuyển đổi PostgreSQL/Upstash Redis cho giai đoạn triển khai cloud.
-- **Chuỗi Dự phòng AI 3 Tầng:** `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` (cấu hình dự phòng cho dự án Google mới) → `Deterministic Forensics Engine` (hiển thị minh bạch nguồn thực thi & thông báo fallback đã khử nhạy cảm trên `ai-source-badge`).
-- **Biên bản Đối chiếu Pháp lý Minh bạch:** Xuất hồ sơ PDF/Markdown ánh xạ yêu cầu **QĐ 2345**, **TT 50/2024 (sửa đổi bởi TT 77/2025 — PAD `CERTIFICATION_NOT_VERIFIED`)**, **Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP (`LEGAL_REVIEW_REQUIRED`)** và bản tin JSON **SIMO mô phỏng** (giả danh PII bằng HMAC-SHA-256; không phải kết nối thực tế).
+## SLIDE 8 — TỰ ĐỘNG HÓA HỒ SƠ PHÁP LÝ VÀ ĐÃ CHẠY TRỰC TUYẾN ỔN ĐỊNH TRÊN CLOUD
+- **Hồ sơ Pháp lý NHNN & Nhật ký Kiểm toán:** Đối chiếu Quyết định 2345, Thông tư 50/77, Luật Bảo vệ Dữ liệu Cá nhân 91/2025 (mã hóa ẩn danh thông tin cá nhân); xuất biên bản PDF nền trắng 1 chạm; minh bạch rõ phần chạy thật với phần mô phỏng cuộc thi.
+- **Vận hành Trực tuyến & 170 Bài Kiểm thử:** Chạy trực tuyến 24/7 trên Cloud cho nhiều Giám khảo dùng đồng thời với phiên cô lập bền vững, chống quá tải tự động, bảo chứng bởi 170 bài kiểm thử tự động và hiển thị chuẩn mọi màn hình.
+- **Minh họa:** Ảnh chụp thật Phân hệ Pháp lý & Nhật ký Audit.
 
 ---
 
-## SLIDE 9: HIỆU QUẢ ĐỊNH LƯỢNG & GIÁ TRỊ MANG LẠI
-| Chỉ số / Năng lực | Quy trình Truyền thống | Với **AegisOps Workspace** |
-| :--- | :--- | :--- |
-| **Gom dữ liệu & điều tra 1 vụ** | Tra cứu rời rạc nhiều màn hình | **Tự động tổng hợp đa nguồn + đồ thị BFS + AI hỗ trợ trên 1 màn hình** |
-| **Quản trị trích dẫn bằng chứng** | Thủ công, dễ sót | **Kiểm định tham chiếu mã bằng chứng (Reference Validation) + chuyên viên rà soát** |
-| **Kích hoạt Lá chắn Ví mô phỏng** | Chờ đồng bộ thủ công | **Kích hoạt tức thì trong phiên sau khi L2 phê duyệt (mô phỏng cục bộ)** |
-| **Bảo vệ tâm lý người dùng cuối** | Chỉ báo lỗi giao dịch khô khan | **Thẻ Gỡ bùa Thao túng Tâm lý, `HELD` Cooling-Off không trừ tiền & giải mã VietQR** |
-| **Giảm thiểu khóa oan khách hàng thật** | Rule cứng dễ khóa nhầm | **Trọng số giảm trừ Trust Dampeners & Adaptive HITL có giới hạn biên** |
+## SLIDE 9 — THAY ĐỔI CÁCH ĐỘI NGŨ FINTECH LÀM VIỆC — MỞ RỘNG LÁ CHẮN CHO CẢ HỆ SINH THÁI
+- **3 Giá trị Đột phá:**
+  1. **Từ 6–7 màn hình về 1 màn hình:** Rút ngắn điều tra từ hàng chục phút xuống vài giây với đầy đủ bằng chứng đối chiếu.
+  2. **Ngăn chặn trước khi mất tiền:** Phòng vệ trực tiếp trên Ví, kiểm tra VietQR và đối soát hóa đơn tiểu thương.
+  3. **Giảm khóa oan & sẵn sàng kiểm toán:** Bảo vệ khách hàng chân chính và xuất biên bản pháp lý 1 chạm.
+- **Lộ trình 3 Giai đoạn:** Hiện tại (dùng ngay trực tuyến cho đội rủi ro) → Tích hợp Doanh nghiệp (nối luồng giao dịch thật, sổ cái ví, tra cứu tên tài khoản & đăng nhập nội bộ) → Hệ sinh thái Quốc gia (liên thông cảnh báo liên ngân hàng, bảo vệ hàng triệu người dùng và tiểu thương Việt Nam).
 
 ---
 
-## SLIDE 10: LỘ TRÌNH TRIỂN KHAI THỰC TẾ & TẦM NHÌN TƯƠNG LAI
-- **Giai đoạn 1 (Dùng được ngay hôm nay):** Triển khai làm AI Copilot Workspace cho đội ngũ Risk Ops / Trust & Safety và cổng kiểm tra VietQR / Lá chắn cảnh báo trên ứng dụng Ví điện tử.
-- **Giai đoạn 2 (Tích hợp Liên thông):** Kết nối trực tiếp luồng Kafka/Webhook giao dịch thời gian thực và đồng bộ hai chiều với cơ sở dữ liệu tài khoản nghi vấn SIMO của Ngân hàng Nhà nước.
-- **Giai đoạn 3 (Federated Fraud Defense):** Mở rộng Lá chắn AI bảo vệ toàn diện hệ sinh thái Tiểu thương (Merchant VietQR) và Người dùng cá nhân trên không gian số Việt Nam.
+## SLIDE 10 — CẢM ƠN BAN GIÁM KHẢO!
+- **AegisOps — Human Centered. AI Powered.**
+- **Đội thi: NDK**
+- **Trải nghiệm trực tuyến ngay (không cần đăng nhập):** `https://aegisops-momo-contest-2026.netlify.app`
