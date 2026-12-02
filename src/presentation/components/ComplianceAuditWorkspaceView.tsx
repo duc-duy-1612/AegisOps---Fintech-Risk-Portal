@@ -22,7 +22,10 @@ import {
   StructuredRegulatoryCards,
   StructuredSummaryPoints,
 } from './StructuredSummaryPoints';
-import { formatHumanAuditLabel } from '@/presentation/utils/human-labels';
+import {
+  formatHumanAuditLabel,
+  humanizeVietnameseText,
+} from '@/presentation/utils/human-labels';
 
 interface ComplianceAuditWorkspaceViewProps {
   alerts: FraudAlert[];
@@ -93,7 +96,7 @@ export const ComplianceAuditWorkspaceView = ({
           <div className="flex items-center gap-2 min-w-0">
             <FileCheck2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <h2 className="text-sm font-bold text-white">
-              Hồ sơ Pháp lý NHNN &amp; Cổng Đồng bộ SIMO Ẩn danh PII
+              Hồ sơ Pháp lý Ngân hàng Nhà nước &amp; Báo cáo Tài khoản Gian lận
             </h2>
           </div>
 
@@ -138,10 +141,10 @@ export const ComplianceAuditWorkspaceView = ({
                 <Send className="w-3.5 h-3.5" />
                 <span>
                   {activeReceipt
-                    ? `Đã tạo biên nhận SIMO mô phỏng (${activeReceipt.receiptId})`
+                    ? `Đã tạo biên nhận báo cáo mô phỏng (${activeReceipt.receiptId})`
                     : isPushingSimo
-                      ? 'Đang tạo bản tin SIMO mô phỏng...'
-                      : 'Gửi bản tin SIMO (Mô phỏng)'}
+                      ? 'Đang tạo báo cáo mô phỏng...'
+                      : 'Gửi báo cáo Liên ngân hàng (Mô phỏng)'}
                 </span>
               </button>
             )}
@@ -171,7 +174,7 @@ export const ComplianceAuditWorkspaceView = ({
                   Điểm định lượng: {previewDossier.deterministicRiskScore}/100
                 </span>
               </div>
-              <StructuredSummaryPoints text={previewDossier.executiveSummaryVi} />
+              <StructuredSummaryPoints text={previewDossier.executiveSummaryVi} accounts={accounts} />
             </div>
 
             <div className="bg-slate-950 border border-violet-500/30 rounded-xl p-3.5 space-y-2.5">
@@ -181,14 +184,17 @@ export const ComplianceAuditWorkspaceView = ({
               <StructuredRegulatoryCards references={previewDossier.regulatoryReferencesVi} />
             </div>
 
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-              <div className="font-bold text-emerald-300">
-                Bản tin Đồng bộ SIMO Mô phỏng (SHA-256 Digest Preview / Server HMAC-SHA-256 Pseudonymization — KHÔNG phải ẩn danh hóa):
-              </div>
-              <pre className="bg-slate-900 p-3 rounded-lg border border-slate-800 text-[11px] text-emerald-300 overflow-x-auto">
+            <details className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+              <summary className="cursor-pointer font-bold text-emerald-300 select-none">
+                Xem dữ liệu báo cáo đã mã hóa bảo mật (Dạng kỹ thuật JSON — bản mô phỏng)
+              </summary>
+              <p className="text-[11px] text-slate-400 pt-1">
+                Thông tin cá nhân khách hàng được băm mã hóa một chiều trước khi xuất báo cáo (chỉ mô phỏng cục bộ, không kết nối mạng ngoài).
+              </p>
+              <pre className="bg-slate-900 p-3 rounded-lg border border-slate-800 text-[11px] text-emerald-300 overflow-x-auto mt-2">
                 {JSON.stringify(previewDossier.simoPiiMaskedPayload, null, 2)}
               </pre>
-            </div>
+            </details>
 
             {simoAckReceipts.length > 0 && (
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
@@ -220,7 +226,7 @@ export const ComplianceAuditWorkspaceView = ({
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-cyan-400" />
             <h2 className="text-sm font-bold text-white">
-              Nhật ký Kiểm toán Hệ thống ({filteredLogs.length})
+              Nhật ký Hoạt động Hệ thống ({filteredLogs.length})
             </h2>
           </div>
         </div>
@@ -230,7 +236,7 @@ export const ComplianceAuditWorkspaceView = ({
           {(
             [
               { id: 'ALL', label: 'Tất cả' },
-              { id: 'AI_AGENT', label: 'AI Agent' },
+              { id: 'AI_AGENT', label: 'Trợ lý AI' },
               { id: 'OPS_ANALYST', label: 'Chuyên viên' },
               { id: 'CONSUMER_SHIELD', label: 'Lá chắn Ví' },
             ] as const
@@ -270,7 +276,9 @@ export const ComplianceAuditWorkspaceView = ({
                         {label.actionVi}
                       </span>
                     </div>
-                    <p className="text-slate-300 leading-relaxed break-words">{aud.detailsVi}</p>
+                    <p className="text-slate-300 leading-relaxed break-words">
+                      {humanizeVietnameseText(aud.detailsVi, accounts)}
+                    </p>
                     <div className="text-[10px] text-slate-500 mt-1 break-words">
                       Hồ sơ: {aud.alertId}
                     </div>

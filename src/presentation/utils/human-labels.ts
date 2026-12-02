@@ -138,6 +138,107 @@ export const formatAccountDisplay = (
   return `${acc.ownerName} (${acc.accountNumber})`;
 };
 
+export const formatTxStatusVi = (status: string): string => {
+  switch (status) {
+    case 'SETTLED':
+    case 'COMPLETED':
+      return 'Đã hoàn tất';
+    case 'BLOCKED':
+      return 'Đã bị chặn';
+    case 'HELD':
+      return 'Đang tạm giữ';
+    case 'REVERSED':
+      return 'Đã hoàn trả';
+    default:
+      return status;
+  }
+};
+
+export const formatRegulatoryStatusVi = (code: string): string => {
+  switch (code) {
+    case 'REQUIREMENT_MAPPED':
+      return 'Đã đối chiếu quy định';
+    case 'CERTIFICATION_NOT_VERIFIED':
+      return 'Chưa kiểm định chứng nhận';
+    case 'LEGAL_REVIEW_REQUIRED':
+      return 'Cần pháp chế rà soát';
+    case 'VERIFIED':
+      return 'Đã xác minh';
+    case 'NOT_APPLICABLE':
+      return 'Không áp dụng';
+    default:
+      return code;
+  }
+};
+
+/**
+ * Softens cryptic machine IDs and specialist fintech/security jargon inside
+ * display-only Vietnamese descriptions (audit logs, forensic summaries, tool steps)
+ * while preserving underlying data and test contracts.
+ */
+export const humanizeVietnameseText = (
+  raw: string,
+  accounts: readonly Account[] = []
+): string => {
+  if (!raw) return raw;
+  let text = raw;
+
+  // Replace raw account IDs like ACC-MULE-903 / ACC-USR-103 with readable owner name + account number
+  for (const acc of accounts) {
+    const cleanName = acc.ownerName.split('(')[0]?.trim() || acc.ownerName;
+    const escapedId = acc.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    text = text.replace(
+      new RegExp(`\\bTK\\s+${escapedId}\\b`, 'g'),
+      `tài khoản ${cleanName} (${acc.accountNumber})`
+    );
+    text = text.replace(
+      new RegExp(`\\b${escapedId}\\b`, 'g'),
+      `${cleanName} (${acc.accountNumber})`
+    );
+  }
+
+  // Replace technical device/machine jargon with everyday Vietnamese
+  const replacements: [RegExp, string][] = [
+    [/\bDEV-EMU-666\b/g, 'máy giả lập nghi vấn'],
+    [/\bSmurfing Entropy\b/gi, 'chỉ số chia nhỏ giao dịch'],
+    [/\bSmurfing\b/gi, 'chia nhỏ giao dịch'],
+    [/\bMule Cluster\b/gi, 'nhóm tài khoản nghi lừa đảo'],
+    [/\bMule Ring\b/gi, 'đường dây tài khoản rác'],
+    [/\bTài khoản Mule\b/gi, 'Tài khoản nhận nghi lừa đảo'],
+    [/\btài khoản Mule\b/gi, 'tài khoản nhận nghi lừa đảo'],
+    [/\bMule\b/g, 'tài khoản nghi lừa đảo'],
+    [/\bFan-In\b/gi, 'nhiều nạn nhân chuyển về cùng 1 tài khoản'],
+    [/\bRace Condition\s*\(TOCTOU\)/gi, 'gửi nhiều lệnh cùng lúc để trục lợi'],
+    [/\bRace Condition\b/gi, 'gửi nhiều lệnh cùng lúc'],
+    [/\bTOCTOU\b/g, 'gửi nhiều lệnh cùng lúc'],
+    [/\bRefresh Token Replay\b/gi, 'dùng lại phiên đăng nhập cũ trên máy lạ'],
+    [/\bRefresh Token\b/gi, 'phiên đăng nhập cũ'],
+    [/\bWebhook HMAC\b/gi, 'chữ ký xác nhận thanh toán'],
+    [/\bchữ ký HMAC\b/gi, 'chữ ký xác nhận bảo mật'],
+    [/\bTrust Dampeners?\b/gi, 'điểm tin cậy giảm trừ rủi ro'],
+    [/\bShadow Mode\b/gi, 'so sánh đối chứng'],
+    [/\bPlaybook\b/gi, 'phương án xử lý'],
+    [/\bClawback\b/gi, 'thu hồi & hoàn tiền'],
+    [/\bBipartite\b/gi, 'liên kết thiết bị'],
+    [/\bIn-Call Coercion\b/gi, 'vừa nghe điện thoại lạ vừa chuyển tiền'],
+    [/\bZ-Score\b/gi, 'mức lệch so với chi tiêu thường ngày'],
+    [/\bAPP Fraud\b/gi, 'lừa đảo thao túng tâm lý'],
+    [/\bATO\b/g, 'chiếm đoạt tài khoản'],
+    [/\bBiometric Step-Up\b/gi, 'xác thực khuôn mặt'],
+    [/\bLiveness\b/gi, 'nhận diện khuôn mặt thật'],
+    [/\bIDOR\b/g, 'truy cập trái phép'],
+    [/\bIdempotency\b/gi, 'chống lặp giao dịch'],
+    [/\bPII\b/g, 'thông tin cá nhân'],
+    [/\bAuto-Clear\b/gi, 'đóng tự động ca an toàn'],
+  ];
+
+  for (const [pattern, replacement] of replacements) {
+    text = text.replace(pattern, replacement);
+  }
+
+  return text;
+};
+
 export interface PlainCaseStory {
   headlineVi: string;
   senderLabelVi: string;

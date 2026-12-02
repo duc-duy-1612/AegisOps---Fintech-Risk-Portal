@@ -1,6 +1,11 @@
 'use client';
 
 import { CheckCircle2, FileText, Scale } from 'lucide-react';
+import type { Account } from '@/domain/types';
+import {
+  formatRegulatoryStatusVi,
+  humanizeVietnameseText,
+} from '@/presentation/utils/human-labels';
 
 interface ParsedSummaryPoint {
   tag?: { label: string; toneClass: string };
@@ -28,7 +33,7 @@ const detectSummaryTag = (sentence: string): ParsedSummaryPoint['tag'] => {
   }
   if (/xung đột đồng thời|TOCTOU|Webhook|HMAC/i.test(sentence)) {
     return {
-      label: 'API & Webhook',
+      label: 'Cổng thanh toán & Xác nhận',
       toneClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
     };
   }
@@ -69,14 +74,20 @@ export const splitSummaryIntoPoints = (rawText: string): ParsedSummaryPoint[] =>
 export const StructuredSummaryPoints = ({
   text,
   compact = false,
+  accounts = [],
 }: {
   text: string;
   compact?: boolean;
+  accounts?: readonly Account[];
 }) => {
   const points = splitSummaryIntoPoints(text);
 
   if (points.length <= 1) {
-    return <p className="text-xs text-slate-100 leading-relaxed">{text}</p>;
+    return (
+      <p className="text-xs text-slate-100 leading-relaxed">
+        {humanizeVietnameseText(text, accounts)}
+      </p>
+    );
   }
 
   return (
@@ -97,7 +108,9 @@ export const StructuredSummaryPoints = ({
               </span>
             </div>
           )}
-          <p className="text-xs text-slate-100 leading-relaxed">{pt.content}</p>
+          <p className="text-xs text-slate-100 leading-relaxed">
+            {humanizeVietnameseText(pt.content, accounts)}
+          </p>
         </div>
       ))}
     </div>
@@ -177,7 +190,7 @@ export const StructuredRegulatoryCards = ({ references }: { references: string[]
                       ) : (
                         <FileText className="w-2.5 h-2.5" />
                       )}
-                      <span>{st}</span>
+                      <span>{formatRegulatoryStatusVi(st)}</span>
                     </span>
                   ))}
                 </div>

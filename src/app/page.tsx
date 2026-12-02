@@ -131,13 +131,13 @@ export default function AegisOpsHomePage() {
       },
       {
         id: 'CYBER_ATO_MULE',
-        labelVi: 'Chiếm đoạt ATO',
+        labelVi: 'Chiếm đoạt tài khoản',
         count: allAlerts.filter((a) => a.scenarioCode === 'CYBER_ATO_MULE').length,
         toneClass: 'bg-red-500/10 text-red-300 border-red-500/30',
       },
       {
         id: 'BUSINESS_LOGIC_RACE',
-        labelVi: 'Lỗi API Logic',
+        labelVi: 'Lỗi thanh toán',
         count: allAlerts.filter((a) => a.scenarioCode === 'BUSINESS_LOGIC_RACE').length,
         toneClass: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
       },
@@ -149,7 +149,7 @@ export default function AegisOpsHomePage() {
       },
       {
         id: 'CUSTOM_SANDBOX',
-        labelVi: 'Tự tạo Sandbox',
+        labelVi: 'Hồ sơ tự tạo',
         count: allAlerts.filter((a) => a.scenarioCode === 'CUSTOM_SANDBOX').length,
         toneClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
       },
@@ -318,11 +318,11 @@ export default function AegisOpsHomePage() {
         <div className="flex md:hidden items-center gap-1.5 px-3 py-2 bg-slate-950 border-b border-slate-800 overflow-x-auto">
           {(
             [
-              { id: 'DASHBOARD', label: 'Dashboard' },
+              { id: 'DASHBOARD', label: 'Tổng quan' },
               { id: 'INVESTIGATION', label: 'Điều tra' },
               { id: 'CASE_BUILDER', label: 'Nhập Hồ sơ' },
               { id: 'WALLET_SHIELD', label: 'Ví & Lá chắn' },
-              { id: 'COMPLIANCE_AUDIT', label: 'Pháp lý & Log' },
+              { id: 'COMPLIANCE_AUDIT', label: 'Pháp lý & Nhật ký' },
             ] as const
           ).map((m) => (
             <button
@@ -419,6 +419,7 @@ export default function AegisOpsHomePage() {
                 {isSplitScreen && (
                 <AlertTriageQueue
                   alerts={filteredAlerts.length > 0 ? filteredAlerts : workspaceState.alerts}
+                  accounts={workspaceState.accounts}
                   forensicsMap={forensicsMap}
                   selectedAlertId={selectedAlert.id}
                   compactHorizontal={true}
@@ -440,6 +441,7 @@ export default function AegisOpsHomePage() {
                   <div className="lg:col-span-3 h-full min-h-0 flex flex-col">
                     <AlertTriageQueue
                       alerts={filteredAlerts.length > 0 ? filteredAlerts : workspaceState.alerts}
+                      accounts={workspaceState.accounts}
                       forensicsMap={forensicsMap}
                       selectedAlertId={selectedAlert.id}
                       canExecuteBatchTriage={operatorRole === 'L2_CHECKER'}

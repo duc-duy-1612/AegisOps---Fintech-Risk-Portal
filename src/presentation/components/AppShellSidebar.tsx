@@ -98,7 +98,7 @@ export const AppShellSidebar = ({
         } else {
           setAiHealthState({
             status: 'deterministic_fallback',
-            modelLabel: 'Chế độ Định lượng',
+            modelLabel: 'Chế độ Tự động',
           });
         }
       })
@@ -106,7 +106,7 @@ export const AppShellSidebar = ({
         if (!mounted) return;
         setAiHealthState({
           status: 'unavailable',
-          modelLabel: 'AI Health Unavailable',
+          modelLabel: 'AI tạm ngắt kết nối',
         });
       });
 
@@ -157,7 +157,7 @@ export const AppShellSidebar = ({
     },
     {
       id: 'COMPLIANCE_AUDIT',
-      labelVi: 'Pháp lý & Nhật ký Audit',
+      labelVi: 'Pháp lý & Nhật ký',
       badge: auditCount,
       badgeColor: 'bg-slate-800/90 text-slate-400',
       icon: <FileCheck2 className="w-4 h-4 text-rose-400 shrink-0" />,
@@ -181,7 +181,7 @@ export const AppShellSidebar = ({
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white truncate">AegisOps</div>
                 <div className="text-[11px] font-semibold text-emerald-400 truncate">
-                  Fintech Risk Portal
+                  Phòng chống Lừa đảo
                 </div>
               </div>
             )}
@@ -240,7 +240,7 @@ export const AppShellSidebar = ({
           {!collapsed && (
             <div className="px-2 pb-1 text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
               <Sliders className="w-3 h-3 text-cyan-400" />
-              <span>Tùy chọn Chức năng Dọc</span>
+              <span>Tùy chọn Hiển thị</span>
             </div>
           )}
 
@@ -310,7 +310,7 @@ export const AppShellSidebar = ({
                   isLiveFeedEnabled ? 'text-emerald-400 animate-pulse' : 'text-slate-400'
                 }`}
               />
-              {!collapsed && <span className="truncate">Luồng Cảnh báo Live</span>}
+              {!collapsed && <span className="truncate">Cảnh báo Tự động</span>}
             </span>
             {!collapsed && (
               <span
@@ -331,7 +331,7 @@ export const AppShellSidebar = ({
                 className="px-1 text-[11px] font-bold text-slate-400 flex items-center gap-1.5"
               >
                 <UserCog className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-                <span>Chế độ Giả lập Vai trò Demo (Maker-Checker):</span>
+                <span>Đổi Vai trò Dùng thử:</span>
               </label>
               <select
                 id="sidebar-role-select"
@@ -339,16 +339,12 @@ export const AppShellSidebar = ({
                 onChange={(e) => onChangeRole(e.target.value as OperatorRole)}
                 className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white"
               >
-                <option value="L2_CHECKER">Quản lý Rủi ro L2 (Checker)</option>
-                <option value="L1_MAKER">Chuyên viên L1 (Maker)</option>
-                <option value="END_USER">Khách hàng Ví (End-User)</option>
+                <option value="L2_CHECKER">Quản lý Rủi ro L2 (Người duyệt)</option>
+                <option value="L1_MAKER">Chuyên viên L1 (Người đề xuất)</option>
+                <option value="END_USER">Khách hàng Ví MoMo</option>
               </select>
               <p className="px-1 text-[10px] text-slate-400 leading-snug break-words">
-                Mô phỏng 1-Click cho Demo cuộc thi (khóa bằng{' '}
-                <code className="text-slate-300 break-all">
-                  AEGIS_ENABLE_DEMO_PERSONA_SWITCH=false
-                </code>{' '}
-                ở Production; không thay thế SSO doanh nghiệp).
+                Đổi nhanh vai trò để thử quy trình duyệt 2 lớp (chỉ mở trên bản mô phỏng dự thi).
               </p>
             </div>
           )}
@@ -428,7 +424,7 @@ export const AppShellSidebar = ({
                 />
                 <span className="truncate">{aiHealthState.modelLabel}</span>
               </span>
-              <span className="text-[10px] text-slate-400 shrink-0">Định lượng gốc</span>
+              <span className="text-[10px] text-slate-400 shrink-0">Sẵn sàng</span>
             </div>
             <div className="text-[11px] text-slate-400 truncate">
               Phiên: <span className="text-slate-200 font-semibold">{sessionId}</span>

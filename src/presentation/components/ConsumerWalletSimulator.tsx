@@ -44,6 +44,7 @@ import {
   type VietQrInspectionResult,
 } from '@/domain/vietqr-inspector';
 import { prepareClientReceiptImageForUpload } from '@/presentation/utils/client-image-compressor';
+import { formatTxStatusVi } from '@/presentation/utils/human-labels';
 
 interface ConsumerWalletSimulatorProps {
   isOpen: boolean;
@@ -349,7 +350,7 @@ export const ConsumerWalletSimulator = ({
               }`}
           >
             <Wallet className="w-3.5 h-3.5" />
-            <span>Khách hàng (P2P)</span>
+            <span>Khách hàng (Chuyển tiền)</span>
           </button>
           <button
             type="button"
@@ -371,14 +372,14 @@ export const ConsumerWalletSimulator = ({
               <div className="flex items-center justify-between gap-2 font-bold text-pink-200">
                 <span className="flex items-center gap-1.5">
                   <Volume2 className="w-4 h-4 text-pink-400" />
-                  <span>Loa MoMo Soundbox &amp; Vision OCR</span>
+                  <span>Loa MoMo Báo tiền &amp; Quét Ảnh Hóa đơn</span>
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  Core Ledger (Demo)
+                  Sổ cái Mô phỏng
                 </span>
               </div>
               <p className="text-[11px] text-slate-300 leading-relaxed">
-                Quét ảnh Bill bằng <strong>Gemini Vision</strong> và đối chiếu Sổ cái Hợp nhất — Tự tách rõ thông tin OCR với dữ liệu Core Ledger.
+                Tải ảnh chụp hóa đơn để <strong>Trợ lý AI</strong> đọc số tiền và đối chiếu trực tiếp với tiền thực nhận trên hệ thống.
               </p>
             </div>
 
@@ -477,7 +478,7 @@ export const ConsumerWalletSimulator = ({
                       ) : (
                         <RefreshCw className="w-3 h-3" />
                       )}
-                      <span>Thử lại OCR</span>
+                      <span>Quét lại ảnh</span>
                     </button>
                   </div>
                 )}
@@ -588,7 +589,7 @@ export const ConsumerWalletSimulator = ({
             {/* 5 Mandatory Merchant Ledger Verification Scenarios (Cases A-E) */}
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold text-slate-300">
-                Thử nhanh 5 tình huống Sổ cái tại quầy thu ngân (Cases A–E):
+                Thử nhanh 5 tình huống kiểm tra hóa đơn tại quầy:
               </div>
               {MERCHANT_RECEIPT_PRESETS.map((p) => (
                 <button
@@ -628,7 +629,7 @@ export const ConsumerWalletSimulator = ({
                   htmlFor="merch-target-account"
                   className="block text-[11px] text-slate-300 font-bold mb-1"
                 >
-                  Tài khoản Tiểu thương đối soát (Check người nhận)
+                  Tài khoản cửa hàng nhận tiền (để đối chiếu)
                 </label>
                 <input
                   id="merch-target-account"
@@ -750,7 +751,7 @@ export const ConsumerWalletSimulator = ({
               <span>
                 {isTargetProtected
                   ? `Lá chắn Aegis Shield ĐANG BẬT cho STK ${recipientAccount} — Bấm chuyển để kiểm chứng chặn!`
-                  : `STK ${recipientAccount} chưa có lệnh chặn cứng (Bật từ Playbook hoặc tab Quản trị)`}
+                  : `STK ${recipientAccount} chưa có lệnh chặn (Hãy duyệt chặn ở Trung tâm Điều tra trước)`}
               </span>
             </div>
 
@@ -790,7 +791,7 @@ export const ConsumerWalletSimulator = ({
                       {lastDecision.decision === 'BLOCKED_BY_SHIELD'
                         ? 'Giao dịch bị chặn bởi Lá chắn Aegis Shield'
                         : lastDecision.decision === 'WARN_COOLING_OFF'
-                          ? 'Cảnh báo làm nguội tâm lý (Smart Cooling-Off)'
+                          ? 'Cảnh báo làm nguội tâm lý — Kiểm tra kỹ trước khi chuyển'
                           : 'Giao dịch hợp lệ — Cho phép thực hiện'}
                     </span>
                   </div>
@@ -804,9 +805,11 @@ export const ConsumerWalletSimulator = ({
                 {lastDecision.transactionId && (
                   <div className="p-2 rounded-xl bg-black/30 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <div>
-                      Mã Sổ cái:{' '}
+                      Mã giao dịch:{' '}
                       <strong className="font-mono text-cyan-300">{lastDecision.transactionId}</strong>{' '}
-                      <span className="opacity-80">({lastDecision.transactionStatus ?? 'SETTLED'})</span>
+                      <span className="opacity-80">
+                        ({formatTxStatusVi(lastDecision.transactionStatus ?? 'SETTLED')})
+                      </span>
                     </div>
                     <button
                       type="button"
@@ -915,7 +918,7 @@ export const ConsumerWalletSimulator = ({
                 <div className="flex flex-wrap gap-1.5">
                   {[
                     { acc: '1903999888777', label: '1903999888777 (Giả Công an)' },
-                    { acc: '1903111222333', label: '1903111222333 (Mule ATO)' },
+                    { acc: '1903111222333', label: '1903111222333 (TK Nghi lừa đảo)' },
                     { acc: '1188999000888', label: '1188999000888 (Bệnh viện)' },
                   ].map((item) => (
                     <button
@@ -1071,14 +1074,14 @@ export const ConsumerWalletSimulator = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs font-bold text-white flex items-center gap-1.5">
                   <QrCode className="w-4 h-4 text-cyan-400" />
-                  <span>Quét Mã VietQR (EMVCo TLV &amp; NAPAS Name-Check):</span>
+                  <span>Kiểm tra Mã VietQR (Phát hiện dán đè QR giả):</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowRawQrTester((v) => !v)}
                   className="cursor-pointer text-[11px] font-bold text-cyan-300 hover:text-cyan-200"
                 >
-                  {showRawQrTester ? 'Ẩn chuỗi Raw TLV' : 'Tự nhập Raw TLV'}
+                  {showRawQrTester ? 'Ẩn ô nhập mã QR' : 'Tự nhập chuỗi mã QR'}
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1120,7 +1123,7 @@ export const ConsumerWalletSimulator = ({
                       htmlFor="qr-raw-payload"
                       className="block text-slate-400 mb-0.5 font-semibold"
                     >
-                      Chuỗi EMVCo VietQR Payload (TLV):
+                      Chuỗi dữ liệu mã QR:
                     </label>
                     <textarea
                       id="qr-raw-payload"
@@ -1152,7 +1155,7 @@ export const ConsumerWalletSimulator = ({
                     }}
                     className="cursor-pointer w-full py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold"
                   >
-                    Giải mã TLV EMVCo &amp; Kiểm tra NAPAS Ngay
+                    Kiểm tra Mã QR Ngay
                   </button>
                 </div>
               )}

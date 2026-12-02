@@ -29,6 +29,7 @@ import {
   formatAuthEventVi,
   formatChannelVi,
   formatHumanAuditLabel,
+  humanizeVietnameseText,
 } from '@/presentation/utils/human-labels';
 
 interface EvidenceTelemetryTabsProps {
@@ -165,7 +166,7 @@ export const EvidenceTelemetryTabs = ({
           }`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
-          <span>Hồ sơ Đầu vào (4 Phần)</span>
+          <span>Thử chỉnh Thông số</span>
         </button>
 
         <button
@@ -178,7 +179,7 @@ export const EvidenceTelemetryTabs = ({
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
-          <span>Giao dịch &amp; API ({alertTxs.length + alertApiEvents.length})</span>
+          <span>Lịch sử Giao dịch ({alertTxs.length + alertApiEvents.length})</span>
         </button>
 
         <button
@@ -335,7 +336,7 @@ export const EvidenceTelemetryTabs = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
               <div>
                 <div className="font-bold text-white flex items-center gap-2">
-                  <span>Phân tích &ldquo;What-If&rdquo; Trực tiếp ({alertId})</span>
+                  <span>Thử giả định thay đổi thông số ({alertId})</span>
                   <span
                     className={`px-2 py-0.5 rounded-md text-[11px] font-bold border ${
                       whatIfPreview.riskScore >= 80
@@ -349,7 +350,7 @@ export const EvidenceTelemetryTabs = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  Thay đổi trực tiếp thông số bên dưới để xem điểm Z-Score &amp; rủi ro biến động tức thời
+                  Thử chỉnh số tiền hoặc dấu hiệu bên dưới để xem mức rủi ro thay đổi ngay lập tức
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
@@ -381,7 +382,7 @@ export const EvidenceTelemetryTabs = ({
                 <div className="font-bold text-cyan-300">1. Giao dịch &amp; Chia nhỏ tiền</div>
                 <div>
                   <label className="block text-[11px] text-slate-400 mb-0.5">
-                    Số tiền (VNĐ) • Z-Score dự báo: <strong className="text-amber-300">+{whatIfPreview.zScoreDeviation}σ</strong>
+                    Số tiền (VNĐ) • Độ lệch chi tiêu: <strong className="text-amber-300">+{whatIfPreview.zScoreDeviation}σ</strong>
                   </label>
                   <input
                     type="number"
@@ -397,7 +398,7 @@ export const EvidenceTelemetryTabs = ({
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-400 mb-0.5">
-                    Số lệnh chia nhỏ (Smurfing Entropy: <strong className="text-cyan-300">{whatIfPreview.smurfingEntropyIndex}</strong>)
+                    Số lần chia nhỏ giao dịch (Chỉ số chia nhỏ: <strong className="text-cyan-300">{whatIfPreview.smurfingEntropyIndex}</strong>)
                   </label>
                   <select
                     value={whatIfSpec.splitTxCount}
@@ -410,7 +411,7 @@ export const EvidenceTelemetryTabs = ({
                   >
                     <option value={1}>1 lệnh đơn lẻ</option>
                     <option value={2}>2 lệnh liên tiếp</option>
-                    <option value={3}>3 lệnh chia nhỏ (Smurfing)</option>
+                    <option value={3}>3 lệnh chia nhỏ liên tiếp</option>
                   </select>
                 </div>
               </div>
@@ -436,7 +437,7 @@ export const EvidenceTelemetryTabs = ({
                     }
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white"
                   >
-                    <option value="MULE_SUSPECT">TK Cá nhân mới / Nghi vấn Mule</option>
+                    <option value="MULE_SUSPECT">Tài khoản cá nhân mới / Nghi lừa đảo</option>
                     <option value="CONSUMER">Cá nhân bình thường</option>
                     <option value="TRUSTED_INSTITUTION">Bệnh viện / Đối tác Uy tín (-22đ)</option>
                   </select>
@@ -444,7 +445,7 @@ export const EvidenceTelemetryTabs = ({
 
                 <label className="flex items-center justify-between gap-2 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
                   <span className="text-[11px] font-semibold text-slate-200">
-                    Đang nghe cuộc gọi lạ + Paste STK (In-Call)
+                    Đang nghe cuộc gọi lạ và dán số tài khoản
                   </span>
                   <input
                     type="checkbox"
@@ -460,7 +461,7 @@ export const EvidenceTelemetryTabs = ({
 
                 <label className="flex items-center justify-between gap-2 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-rose-500/30 cursor-pointer">
                   <span className="text-[11px] font-semibold text-rose-200">
-                    Phát hiện Deepfake / Camera Ảo (ISO 30107-3)
+                    Phát hiện dùng video/camera giả khuôn mặt
                   </span>
                   <input
                     type="checkbox"
@@ -506,14 +507,14 @@ export const EvidenceTelemetryTabs = ({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <span className="font-bold text-violet-300">
-                    Sự kiện API {evt.id} ({evt.endpoint})
+                    Cảnh báo hệ thống {evt.id} ({evt.endpoint})
                   </span>
                   <span className="text-red-300 font-bold">
-                    {evt.concurrentRequests100ms} request/100ms • Chữ ký HMAC:{' '}
+                    Gửi {evt.concurrentRequests100ms} lệnh cùng lúc • Chữ ký bảo mật:{' '}
                     {evt.hmacSignatureValid ? 'Hợp lệ' : 'Giả mạo'}
                   </span>
                 </div>
-                <p className="text-slate-200 text-xs">{evt.payloadSummary}</p>
+                <p className="text-slate-200 text-xs">{humanizeVietnameseText(evt.payloadSummary, accounts)}</p>
               </div>
             ))}
           </div>
@@ -562,7 +563,9 @@ export const EvidenceTelemetryTabs = ({
                           {label.actionVi}
                         </span>
                       </div>
-                      <div className="text-slate-300 text-xs mt-0.5 break-words">{aud.detailsVi}</div>
+                      <div className="text-slate-300 text-xs mt-0.5 break-words">
+                        {humanizeVietnameseText(aud.detailsVi, accounts)}
+                      </div>
                       <div className="text-[10px] text-slate-500 mt-0.5">Hồ sơ: {aud.alertId}</div>
                     </div>
                   </div>

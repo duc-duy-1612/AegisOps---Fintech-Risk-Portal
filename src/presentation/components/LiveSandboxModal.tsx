@@ -48,15 +48,15 @@ const CLASSIFICATION_BADGE: Record<
   { labelVi: string; colorClass: string }
 > = {
   CONFIRMED_APP_SCAM: {
-    labelVi: 'Dự báo: Lừa đảo thao túng tâm lý (APP Fraud)',
+    labelVi: 'Dự báo: Lừa đảo giả danh & thao túng tâm lý',
     colorClass: 'bg-red-500/20 text-red-200 border-red-500/40',
   },
   CONFIRMED_ATO_MULE: {
-    labelVi: 'Dự báo: Chiếm đoạt tài khoản & rửa tiền (Cyber ATO)',
+    labelVi: 'Dự báo: Chiếm đoạt tài khoản & tẩu tán tiền',
     colorClass: 'bg-red-500/20 text-red-200 border-red-500/40',
   },
   CONFIRMED_LOGIC_ABUSE: {
-    labelVi: 'Dự báo: Khai thác lỗ hổng API (Race Condition / HMAC)',
+    labelVi: 'Dự báo: Lợi dụng lỗi gửi lệnh dồn dập',
     colorClass: 'bg-amber-500/20 text-amber-200 border-amber-500/40',
   },
   FALSE_POSITIVE_SAFE: {
@@ -243,16 +243,16 @@ export const LiveSandboxModal = ({
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
-              Z-Score: <strong className="text-amber-300">+{livePreview.zScoreDeviation}σ</strong>
+              Độ lệch tiền: <strong className="text-amber-300">+{livePreview.zScoreDeviation}σ</strong>
             </span>
             <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
-              Smurfing: <strong className="text-cyan-300">{livePreview.smurfingEntropyIndex}</strong>
+              Chia nhỏ lệnh: <strong className="text-cyan-300">{livePreview.smurfingEntropyIndex}</strong>
             </span>
             <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
-              Cụm Thiết bị: <strong className="text-rose-300">{livePreview.deviceBipartiteClusterScore}</strong>
+              Nhóm máy lạ: <strong className="text-rose-300">{livePreview.deviceBipartiteClusterScore}</strong>
             </span>
             <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
-              Fan-In: <strong className="text-violet-300">{livePreview.crossVictimFanIn} KH</strong>
+              Số nạn nhân: <strong className="text-violet-300">{livePreview.crossVictimFanIn} KH</strong>
             </span>
           </div>
         </div>
@@ -711,7 +711,7 @@ export const LiveSandboxModal = ({
                     <div className="sm:col-span-2 bg-slate-950 p-2.5 rounded-lg border border-red-500/30 flex items-center justify-between gap-3">
                       <label htmlFor="sandbox-deepfake-cam" className="cursor-pointer flex-1">
                         <div className="font-bold text-rose-300">
-                          Nghi vấn Deepfake / Camera ảo (Mô phỏng)
+                          Nghi vấn dùng video / camera giả khuôn mặt (Mô phỏng)
                         </div>
                         <div className="text-[11px] text-slate-400">
                           Bật nếu phát hiện dấu hiệu dùng camera ảo chèn video qua mặt xác thực khuôn mặt

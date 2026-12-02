@@ -20,6 +20,7 @@ import type {
   Transaction,
 } from '@/domain/types';
 import { ConsumerWalletSimulator } from './ConsumerWalletSimulator';
+import { formatAccountDisplay } from '@/presentation/utils/human-labels';
 
 interface WalletShieldWorkspaceViewProps {
   prefillAccount: string;
@@ -179,14 +180,14 @@ export const WalletShieldWorkspaceView = ({
                 <span>Chưa có Lá chắn nào được kích hoạt.</span>
               </div>
               <p className="text-slate-400 leading-relaxed">
-                Bạn có thể nhập trực tiếp STK vào ô bên trên để tạo luật chặn, hoặc bấm <strong>B3: Duyệt Playbook</strong> ở Trung tâm Điều tra để kích hoạt Lá chắn Cộng đồng cho vụ <code>ALT-APP-003</code>.
+                Bạn có thể nhập trực tiếp số tài khoản vào ô bên trên để tạo luật chặn, hoặc bấm <strong>Bước 2: Duyệt &amp; Bật Lá chắn</strong> ở Trung tâm Điều tra để bảo vệ Ví ngay lập tức.
               </p>
               <button
                 type="button"
                 onClick={onBackToInvestigation}
                 className="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
               >
-                Mở Trung tâm Điều tra để Duyệt Playbook →
+                Mở Trung tâm Điều tra để Duyệt chặn →
               </button>
             </div>
           ) : (
@@ -257,7 +258,7 @@ export const WalletShieldWorkspaceView = ({
           </div>
           {frozenAccountIds.length === 0 ? (
             <p className="text-xs text-slate-400">
-              Chưa có tài khoản Mule nào bị phong tỏa trong phiên làm việc này.
+              Chưa có tài khoản nghi lừa đảo nào bị phong tỏa trong phiên làm việc này.
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -267,7 +268,7 @@ export const WalletShieldWorkspaceView = ({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/15 text-red-200 border border-red-500/40 text-xs font-bold"
                 >
                   <Lock className="w-3.5 h-3.5" />
-                  <span>{id}</span>
+                  <span>{formatAccountDisplay(id, accounts)}</span>
                 </span>
               ))}
             </div>
@@ -277,19 +278,19 @@ export const WalletShieldWorkspaceView = ({
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
               <div className="font-bold text-cyan-300 flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5" />
-                <span>Đèn Tín nhiệm 3 Màu (Mô phỏng)</span>
+                <span>Đèn Cảnh báo 3 Màu (Mô phỏng)</span>
               </div>
               <p className="text-slate-400 leading-relaxed">
-                Đối chiếu STK người nhận với danh sách lá chắn cục bộ (mô phỏng luồng cảnh báo A05/SIMO, không kết nối mạng ngoài).
+                Tự động kiểm tra số tài khoản người nhận theo danh sách chặn nội bộ (Xanh = An toàn, Vàng = Cảnh giác, Đỏ = Lừa đảo).
               </p>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
               <div className="font-bold text-amber-300 flex items-center gap-1.5">
                 <QrCode className="w-3.5 h-3.5" />
-                <span>Kiểm tra VietQR EMVCo (Mô phỏng)</span>
+                <span>Kiểm tra Mã QR Chống Dán đè (Mô phỏng)</span>
               </div>
               <p className="text-slate-400 leading-relaxed">
-                Giải mã cấu trúc EMVCo TLV cục bộ và đối chiếu tên hiển thị với danh mục tài khoản mô phỏng (chưa tích hợp NAPAS thực).
+                Đối chiếu tên in trên bảng QR với tên chủ tài khoản thật để phát hiện kẻ gian dán đè mã QR giả.
               </p>
             </div>
           </div>

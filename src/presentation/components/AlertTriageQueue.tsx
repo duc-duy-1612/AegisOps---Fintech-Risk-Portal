@@ -13,10 +13,12 @@ import {
   Zap,
 } from 'lucide-react';
 import { computeCrossCaseCorrelations } from '@/domain/campaign-correlator';
-import type { ForensicSuiteOutput, FraudAlert } from '@/domain/types';
+import type { Account, ForensicSuiteOutput, FraudAlert } from '@/domain/types';
+import { formatAccountDisplay } from '@/presentation/utils/human-labels';
 
 interface AlertTriageQueueProps {
   alerts: FraudAlert[];
+  accounts?: Account[];
   forensicsMap?: Record<string, ForensicSuiteOutput>;
   selectedAlertId: string;
   compactHorizontal?: boolean;
@@ -28,29 +30,30 @@ interface AlertTriageQueueProps {
 
 const SCENARIO_BADGE: Record<FraudAlert['scenarioCode'], { label: string; color: string }> = {
   MULTIMODAL_APP_FRAUD: {
-    label: 'Chống lừa đảo • Giả danh Công an',
+    label: 'Lừa đảo giả danh Công an',
     color: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
   },
   CYBER_ATO_MULE: {
-    label: 'An ninh mạng • Chiếm đoạt TK (ATO)',
+    label: 'Chiếm đoạt tài khoản',
     color: 'bg-red-500/15 text-red-300 border-red-500/30',
   },
   BUSINESS_LOGIC_RACE: {
-    label: 'An ninh mạng • Lỗi Race Condition',
+    label: 'Lợi dụng lỗi gửi lệnh dồn dập',
     color: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
   },
   SMART_FALSE_POSITIVE: {
-    label: 'Trợ lý AI • Tránh khóa oan khách',
+    label: 'Tránh khóa oan khách hàng',
     color: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
   },
   CUSTOM_SANDBOX: {
-    label: 'Kịch bản Tự tạo (Live Sandbox)',
+    label: 'Tình huống bạn tự tạo',
     color: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
   },
 };
 
 export const AlertTriageQueue = ({
   alerts,
+  accounts = [],
   forensicsMap = {},
   selectedAlertId,
   compactHorizontal = false,
@@ -144,7 +147,7 @@ export const AlertTriageQueue = ({
               className="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200"
             >
               <PlusCircle className="w-3.5 h-3.5 text-amber-400" />
-              <span>+ Tạo Vụ việc Sandbox</span>
+              <span>+ Tạo Tình huống Mới</span>
             </button>
           </div>
         </div>
@@ -172,7 +175,7 @@ export const AlertTriageQueue = ({
                   <Zap className="w-3.5 h-3.5" />
                   <span>
                     {isExecutingBatch
-                      ? 'Đang khóa cụm & Auto-Clear...'
+                      ? 'Đang xử lý đồng loạt...'
                       : 'Thực thi Gom nhóm 1-Chạm'}
                   </span>
                 </button>
@@ -241,7 +244,7 @@ export const AlertTriageQueue = ({
               <Zap className="w-3.5 h-3.5" />
               <span>
                 {isExecutingBatch
-                  ? 'Đang khóa cụm & Auto-Clear...'
+                  ? 'Đang xử lý đồng loạt...'
                   : 'Thực thi Gom nhóm 1-Chạm (Khóa cụm & Đóng ca an toàn)'}
               </span>
             </button>
@@ -267,7 +270,7 @@ export const AlertTriageQueue = ({
               + Nhập Hồ sơ &amp; Dữ liệu Kiểm thử Mới
             </div>
             <div className="text-[11px] text-slate-300">
-              Biểu mẫu Chuẩn 4 Phần • Tự nhập dữ liệu hoặc quét ảnh OCR
+              Tự nhập tình huống mẫu hoặc tải ảnh chụp tin nhắn / hóa đơn
             </div>
           </div>
         </div>
@@ -318,7 +321,7 @@ export const AlertTriageQueue = ({
                 {corr && corr.linkedAlertIds.length > 0 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-900 text-amber-200 border border-slate-700">
                     <Link2 className="w-3 h-3 text-amber-400" />
-                    Chung máy {corr.sharedInfrastructureIds[0]}
+                    Dùng chung thiết bị nghi vấn
                   </span>
                 )}
                 {isMitigated && (
@@ -339,8 +342,11 @@ export const AlertTriageQueue = ({
               <p className="text-xs text-slate-300 leading-relaxed">{alert.subtitle}</p>
 
               <div className="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                <span>
-                  TK nhận: <strong className="text-slate-200">{alert.targetRecipientAccountId}</strong>
+                <span className="truncate max-w-[190px]">
+                  Người nhận:{' '}
+                  <strong className="text-slate-200">
+                    {formatAccountDisplay(alert.targetRecipientAccountId, accounts)}
+                  </strong>
                 </span>
                 {isMitigated || isSafeDismissed ? (
                   <span className="text-emerald-400 font-bold flex items-center gap-1">

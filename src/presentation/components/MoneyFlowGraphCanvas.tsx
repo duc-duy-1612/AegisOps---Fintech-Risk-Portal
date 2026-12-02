@@ -37,7 +37,7 @@ const NODE_KIND_VI: Record<GraphNodeItem['nodeKind'], string> = {
   VICTIM: 'Người gửi / Khách hàng',
   SUSPECT_MULE: 'Tài khoản nhận nghi vấn',
   SHARED_DEVICE: 'Thiết bị / IP dùng chung',
-  API_ENDPOINT: 'Cổng API bị tấn công',
+  API_ENDPOINT: 'Cổng thanh toán bị tấn công',
   TRUSTED_PARTNER: 'Đơn vị thụ hưởng uy tín',
 };
 
@@ -199,7 +199,7 @@ export const MoneyFlowGraphCanvas = ({
             [
               { id: 'ALL', label: 'Tất cả' },
               { id: 'MONEY_ONLY', label: 'Dòng tiền' },
-              { id: 'INFRA_ONLY', label: 'Thiết bị / API' },
+              { id: 'INFRA_ONLY', label: 'Thiết bị & Hệ thống' },
             ] as const
           ).map((f) => (
             <button
@@ -246,7 +246,7 @@ export const MoneyFlowGraphCanvas = ({
           <ShieldAlert className="w-3 h-3" /> Tài khoản nhận nghi vấn
         </span>
         <span className="flex items-center gap-1 text-amber-300">
-          <Cpu className="w-3 h-3" /> Thiết bị / API liên kết
+          <Cpu className="w-3 h-3" /> Thiết bị &amp; Hệ thống liên kết
         </span>
       </div>
 
@@ -288,7 +288,7 @@ export const MoneyFlowGraphCanvas = ({
                 className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-[11px]"
               >
                 <ExternalLink className="w-3 h-3" />
-                <span>Soi Bằng chứng {selectedNode.evidenceId}</span>
+                <span>Xem Bằng chứng gốc ({selectedNode.evidenceId})</span>
               </button>
             )}
             {onTestNodeInWallet &&
@@ -301,14 +301,14 @@ export const MoneyFlowGraphCanvas = ({
                   className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-[11px]"
                 >
                   <Smartphone className="w-3 h-3" />
-                  <span>Test STK {extractedTargetNumber} trên Ví</span>
+                  <span>Thử chuyển tiền tới STK {extractedTargetNumber}</span>
                 </button>
               )}
           </div>
         </div>
       ) : (
         <p className="text-[11px] text-slate-400">
-          Mẹo: Bấm vào bất kỳ ô nào trên sơ đồ để soi bằng chứng gốc hoặc đưa STK sang Ví kiểm chứng chặn.
+          Mẹo: Bấm vào bất kỳ ô nào trên sơ đồ để xem bằng chứng gốc hoặc thử chuyển tiền trên Ví MoMo.
         </p>
       )}
     </section>

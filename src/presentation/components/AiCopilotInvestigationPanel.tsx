@@ -42,6 +42,7 @@ import {
 import { ComplianceReportModal } from './ComplianceReportModal';
 import { StructuredSummaryPoints } from './StructuredSummaryPoints';
 import type { ChatMessageItem } from '@/presentation/hooks/useAegisWorkspace';
+import { humanizeVietnameseText } from '@/presentation/utils/human-labels';
 
 interface AiCopilotInvestigationPanelProps {
   alert: FraudAlert;
@@ -87,33 +88,33 @@ interface AiCopilotInvestigationPanelProps {
 }
 
 const LIVE_SCAN_STAGES = [
-  '1/5 • Tính Z-Score hạn mức & đối chiếu KYC...',
-  '2/5 • Truy vết đồ thị BFS, Smurfing Entropy & Mule Cluster...',
-  '3/5 • Kiểm tra log xác thực ATO & Refresh Token Replay...',
-  '4/5 • Quét xung đột Race Condition (TOCTOU) & chữ ký Webhook HMAC...',
-  '5/5 • Gemini Multimodal đang đọc ảnh bằng chứng & tổng hợp Playbook...',
+  '1/5 • So sánh số tiền với thói quen chi tiêu thường ngày...',
+  '2/5 • Dò tìm dòng tiền và các tài khoản nhận nghi vấn...',
+  '3/5 • Kiểm tra lịch sử đăng nhập & dấu hiệu chiếm tài khoản...',
+  '4/5 • Kiểm tra giao dịch gửi dồn dập & chữ ký xác nhận...',
+  '5/5 • Trợ lý AI đang đọc bằng chứng & đề xuất phương án chặn...',
 ];
 
 const SCENARIO_SUGGESTED_QUESTIONS: Record<FraudAlert['scenarioCode'], string[]> = {
   MULTIMODAL_APP_FRAUD: [
-    'Vì sao khách đã quét FaceID theo QĐ 2345 mà AI vẫn phát hiện bị lừa đảo?',
-    'Giải thích tín hiệu Đang nghe cuộc gọi lạ 19 phút + Paste STK từ Clipboard',
+    'Vì sao khách đã quét khuôn mặt mà hệ thống vẫn phát hiện bị lừa đảo?',
+    'Giải thích vì sao vừa nghe cuộc gọi lạ vừa dán số tài khoản lại là dấu hiệu lừa đảo?',
   ],
   CYBER_ATO_MULE: [
-    'Tại sao phiên trên DEV-EMU-666 vẫn sống sau khi khách đã đổi mật khẩu?',
-    'Chỉ số Smurfing Entropy = 0.99 của 3 lệnh 16M có ý nghĩa gì?',
+    'Vì sao kẻ gian vẫn đăng nhập được trên máy lạ dù khách đã đổi mật khẩu?',
+    'Vì sao 3 lệnh chuyển chia nhỏ 16 triệu liên tiếp lại bị đánh dấu bất thường?',
   ],
   BUSINESS_LOGIC_RACE: [
-    'Giải thích lỗ hổng Race Condition 12 req/140ms và cách khóa Idempotency?',
-    'Tại sao callback thanh toán thiếu chữ ký HMAC lại nguy hiểm theo TT 50?',
+    'Vì sao 12 yêu cầu gửi dồn trong tích tắc lại là hành vi trục lợi?',
+    'Vì sao thông báo xác nhận thanh toán thiếu chữ ký bảo mật lại nguy hiểm?',
   ],
   SMART_FALSE_POSITIVE: [
-    'Tại sao AI giảm trừ 38 điểm rủi ro để không khóa oan khách hàng này?',
-    'Cơ chế Trust Dampeners bảo vệ trải nghiệm người dùng như thế nào?',
+    'Tại sao hệ thống giảm trừ 38 điểm rủi ro để không khóa oan khách hàng này?',
+    'Hệ thống làm thế nào để nhận diện đúng giao dịch hợp lệ của chính chủ?',
   ],
   CUSTOM_SANDBOX: [
-    'Tóm tắt các thực thể và dấu hiệu lừa đảo vừa bóc tách từ bằng chứng',
-    'Soạn biên bản phong tỏa khẩn cấp tài khoản đích cho vụ việc này',
+    'Tóm tắt những dấu hiệu lừa đảo chính vừa phát hiện từ bằng chứng',
+    'Soạn biên bản phong tỏa khẩn cấp tài khoản nhận cho vụ việc này',
   ],
 };
 
@@ -122,19 +123,19 @@ const CLASSIFICATION_LABELS: Record<
   { titleVi: string; badgeColor: string }
 > = {
   CONFIRMED_APP_SCAM: {
-    titleVi: 'Xác nhận: Lừa đảo thao túng tâm lý (APP Fraud)',
+    titleVi: 'Xác nhận: Lừa đảo giả danh & thao túng tâm lý',
     badgeColor: 'bg-red-500/20 text-red-200 border-red-500/40',
   },
   CONFIRMED_ATO_MULE: {
-    titleVi: 'Xác nhận: Chiếm đoạt tài khoản & rửa tiền (ATO)',
+    titleVi: 'Xác nhận: Chiếm đoạt tài khoản & tẩu tán tiền',
     badgeColor: 'bg-red-500/20 text-red-200 border-red-500/40',
   },
   CONFIRMED_LOGIC_ABUSE: {
-    titleVi: 'Xác nhận: Trục lợi lỗi hệ thống (Race Condition)',
+    titleVi: 'Xác nhận: Trục lợi lỗi gửi lệnh dồn dập',
     badgeColor: 'bg-amber-500/20 text-amber-200 border-amber-500/40',
   },
   FALSE_POSITIVE_SAFE: {
-    titleVi: 'Giao dịch an toàn — Báo động giả (Không khóa oan)',
+    titleVi: 'Giao dịch an toàn — Không khóa oan khách hàng',
     badgeColor: 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40',
   },
 };
@@ -339,22 +340,23 @@ export const AiCopilotInvestigationPanel = ({
           )}
         </div>
 
-        <StructuredSummaryPoints text={activeBrief.executiveSummaryVi} compact />
+        <StructuredSummaryPoints text={activeBrief.executiveSummaryVi} accounts={accounts} compact />
 
         {/* Shadow Mode Benchmark Strip: Legacy Rule vs AegisOps Hybrid AI */}
         <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] space-y-1">
           <div className="flex items-center justify-between gap-2 font-bold text-slate-300">
-            <span>So sánh Đối chứng (Shadow Mode):</span>
+            <span>So sánh với Cách Kiểm tra Cũ:</span>
             <span className="inline-flex items-center gap-1 text-amber-300">
               <Clock className="w-3 h-3" />
-              Khung Giờ Vàng SLA &lt;180s
+              Phản ứng nhanh &lt;3 phút
             </span>
           </div>
           <div className="text-slate-400">
-            • <strong className="text-slate-200">Rule Cũ Truyền thống:</strong> {alert.traditionalRuleReason}
+            • <strong className="text-slate-200">Cách kiểm tra cũ:</strong>{' '}
+            {humanizeVietnameseText(alert.traditionalRuleReason, accounts)}
           </div>
           <div className="text-emerald-300">
-            • <strong>AegisOps Hybrid AI:</strong> Chấm{' '}
+            • <strong>Hệ thống AegisOps:</strong> Chấm{' '}
             <strong>{forensics.deterministicRiskScore}/100</strong> ({classInfo.titleVi}) trong {activeBrief.latencyMs}ms.
           </div>
         </div>
@@ -362,7 +364,7 @@ export const AiCopilotInvestigationPanel = ({
         {/* Clickable Evidence Citation Chips */}
         <div>
           <div className="text-xs font-semibold text-slate-400 mb-1.5">
-            Tham chiếu mã bằng chứng hợp lệ (kiểm định mã tồn tại — bấm để đối chiếu dữ liệu gốc bên trái):
+            Bằng chứng đã kiểm chứng (bấm vào từng thẻ để xem dữ liệu gốc bên trái):
           </div>
           <div className="flex flex-wrap gap-1.5">
             {activeBrief.citedEvidenceIds.map((evId) => (
@@ -382,7 +384,7 @@ export const AiCopilotInvestigationPanel = ({
         {/* Recommended SOP Playbook & Step 2 / Step 3 CTA */}
         <div className="pt-2.5 border-t border-slate-800 space-y-2">
           <div className="text-xs font-bold text-white flex items-center justify-between gap-2">
-            <span>Hành động xử lý đề xuất (Kiểm soát kép Maker-Checker):</span>
+            <span>Các bước xử lý đề xuất (Kiểm duyệt 2 lớp):</span>
             {isResolved ? (
               <span className="text-emerald-400 flex items-center gap-1 shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Đã duyệt
@@ -401,7 +403,7 @@ export const AiCopilotInvestigationPanel = ({
                 className="text-xs text-slate-100 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 flex items-start gap-2"
               >
                 <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span className="leading-snug">{act.labelVi}</span>
+                <span className="leading-snug">{humanizeVietnameseText(act.labelVi, accounts)}</span>
               </div>
             ))}
           </div>
@@ -483,7 +485,7 @@ export const AiCopilotInvestigationPanel = ({
                         {clawbackReceipt.recoveryStatus === 'PARTIALLY_RECOVERED'
                           ? `Thu hồi một phần ${clawbackReceipt.recoveredAmountVnd.toLocaleString('vi-VN')} ₫ / ${(clawbackReceipt.requestedAmountVnd ?? clawbackReceipt.recoveredAmountVnd).toLocaleString('vi-VN')} ₫ (Thiếu ${(clawbackReceipt.missingAmountVnd ?? 0).toLocaleString('vi-VN')} ₫)`
                           : clawbackReceipt.recoveryStatus === 'FAILED'
-                            ? 'Thu hồi thất bại: Tài khoản Mule không còn số dư khả dụng (0 ₫)'
+                            ? 'Thu hồi thất bại: Tài khoản nhận nghi vấn không còn số dư khả dụng (0 ₫)'
                             : `Đã Thu hồi & Hoàn ${clawbackReceipt.recoveredAmountVnd.toLocaleString('vi-VN')} ₫ về Ví Nạn nhân`}
                       </div>
                       <div className="text-[11px] opacity-85">
@@ -516,7 +518,7 @@ export const AiCopilotInvestigationPanel = ({
                   </button>
                 ) : (
                   <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-300">
-                    Không có giao dịch đã hạch toán (SETTLED/COMPLETED) đủ điều kiện thu hồi cho tài khoản nạn nhân chính. Các lệnh ở trạng thái HELD/BLOCKED không bị trừ tiền nên không phát sinh hoàn tiền Clawback.
+                    Chưa có giao dịch đã chuyển thành công nào cần thu hồi cho nạn nhân. Các lệnh đang tạm giữ hoặc đã chặn không trừ tiền ví nên không cần hoàn trả.
                   </div>
                 )}
               </div>
@@ -545,7 +547,7 @@ export const AiCopilotInvestigationPanel = ({
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label htmlFor="hitl-scope-select" className="block text-[10px] font-bold text-slate-400 mb-1">
-                        Phạm vi tác động (Scoped)
+                        Phạm vi áp dụng
                       </label>
                       <select
                         id="hitl-scope-select"
@@ -560,7 +562,7 @@ export const AiCopilotInvestigationPanel = ({
                     </div>
                     <div>
                       <label htmlFor="hitl-ttl-select" className="block text-[10px] font-bold text-slate-400 mb-1">
-                        Thời hạn hiệu lực (TTL)
+                        Thời hạn áp dụng
                       </label>
                       <select
                         id="hitl-ttl-select"
@@ -580,7 +582,7 @@ export const AiCopilotInvestigationPanel = ({
                     type="text"
                     value={overrideReason}
                     onChange={(e) => setOverrideReason(e.target.value)}
-                    placeholder="Nhập lý do phản hồi chuyên viên (lưu provenance & Audit Log)..."
+                    placeholder="Nhập lý do đánh giá của chuyên viên (lưu vào nhật ký)..."
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-xs"
                   />
 
@@ -827,7 +829,7 @@ export const AiCopilotInvestigationPanel = ({
               }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
-            <span>Hỏi đáp AI Copilot</span>
+            <span>Hỏi đáp Trợ lý AI</span>
           </button>
         </div>
 
@@ -836,21 +838,21 @@ export const AiCopilotInvestigationPanel = ({
           <div className="space-y-2.5">
             <div className="grid grid-cols-4 gap-1.5 bg-slate-900 p-2 rounded-lg border border-slate-800 text-center">
               <div>
-                <div className="text-[11px] text-slate-400">Z-Score</div>
+                <div className="text-[11px] text-slate-400">Độ lệch tiền</div>
                 <div className="text-xs font-bold text-amber-300">
                   {qMetrics.zScoreDeviation >= 0 ? `+${qMetrics.zScoreDeviation}` : qMetrics.zScoreDeviation}σ
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-slate-400">Smurfing</div>
+                <div className="text-[11px] text-slate-400">Chia nhỏ lệnh</div>
                 <div className="text-xs font-bold text-cyan-300">{qMetrics.smurfingEntropyIndex}</div>
               </div>
               <div>
-                <div className="text-[11px] text-slate-400">Mule Cluster</div>
+                <div className="text-[11px] text-slate-400">Nhóm máy lạ</div>
                 <div className="text-xs font-bold text-rose-300">{qMetrics.deviceBipartiteClusterScore}</div>
               </div>
               <div>
-                <div className="text-[11px] text-slate-400">Fan-In</div>
+                <div className="text-[11px] text-slate-400">Số nạn nhân</div>
                 <div className="text-xs font-bold text-violet-300">{qMetrics.crossVictimFanIn} KH</div>
               </div>
             </div>
@@ -926,7 +928,9 @@ export const AiCopilotInvestigationPanel = ({
                         : 'Bình thường'}
                   </span>
                 </div>
-                <p className="text-slate-300 leading-relaxed">{step.summaryVi}</p>
+                <p className="text-slate-300 leading-relaxed">
+                  {humanizeVietnameseText(step.summaryVi, accounts)}
+                </p>
               </div>
             ))}
           </div>
@@ -995,7 +999,7 @@ export const AiCopilotInvestigationPanel = ({
                 type="text"
                 value={questionInput}
                 onChange={(e) => setQuestionInput(e.target.value)}
-                placeholder="Nhập câu hỏi cho AI Copilot..."
+                placeholder="Nhập câu hỏi cho Trợ lý AI..."
                 className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
               />
               <button

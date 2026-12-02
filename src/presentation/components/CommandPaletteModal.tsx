@@ -72,49 +72,49 @@ export const CommandPaletteModal = ({
     const baseCommands: CommandItem[] = [
       {
         id: 'nav-dashboard',
-        groupVi: 'Điều hướng Phân hệ',
-        labelVi: 'Mở Dashboard Tổng quan (KPI, Biểu đồ & CSV)',
-        hintVi: 'View 1',
+        groupVi: 'Chuyển trang nhanh',
+        labelVi: 'Mở Trang Tổng quan & Danh sách Vụ việc',
+        hintVi: 'Trang 1',
         icon: <LayoutDashboard className="w-4 h-4 text-amber-400" />,
         run: () => onSelectView('DASHBOARD'),
       },
       {
         id: 'nav-investigation',
-        groupVi: 'Điều hướng Phân hệ',
-        labelVi: 'Mở Trung tâm Điều tra Đa nguồn & Sơ đồ BFS',
-        hintVi: 'View 2',
+        groupVi: 'Chuyển trang nhanh',
+        labelVi: 'Mở Trung tâm Điều tra & Sơ đồ Dòng tiền',
+        hintVi: 'Trang 2',
         icon: <SearchCode className="w-4 h-4 text-cyan-400" />,
         run: () => onSelectView('INVESTIGATION'),
       },
       {
         id: 'nav-builder',
-        groupVi: 'Điều hướng Phân hệ',
-        labelVi: 'Mở Biểu mẫu Nhập Hồ sơ 4 Phần & Vision OCR',
-        hintVi: 'View 3',
+        groupVi: 'Chuyển trang nhanh',
+        labelVi: 'Mở mục Tự tạo Tình huống Kiểm thử & Quét ảnh',
+        hintVi: 'Trang 3',
         icon: <FilePlus2 className="w-4 h-4 text-violet-400" />,
         run: () => onSelectView('CASE_BUILDER'),
       },
       {
         id: 'nav-wallet',
-        groupVi: 'Điều hướng Phân hệ',
-        labelVi: 'Mở Mô phỏng Ví MoMo & Quản trị Lá chắn',
-        hintVi: 'View 4',
+        groupVi: 'Chuyển trang nhanh',
+        labelVi: 'Mở Mô phỏng Ví MoMo & Quản lý Lá chắn',
+        hintVi: 'Trang 4',
         icon: <Smartphone className="w-4 h-4 text-emerald-400" />,
         run: () => onSelectView('WALLET_SHIELD'),
       },
       {
         id: 'nav-compliance',
-        groupVi: 'Điều hướng Phân hệ',
-        labelVi: 'Mở Hồ sơ Pháp lý NHNN (QĐ 2345 / SIMO) & Nhật ký',
-        hintVi: 'View 5',
+        groupVi: 'Chuyển trang nhanh',
+        labelVi: 'Mở Hồ sơ Pháp lý & Nhật ký Hoạt động',
+        hintVi: 'Trang 5',
         icon: <FileCheck2 className="w-4 h-4 text-rose-400" />,
         run: () => onSelectView('COMPLIANCE_AUDIT'),
       },
       {
         id: 'act-investigate',
-        groupVi: 'Thao tác Điều tra Nhanh',
-        labelVi: 'Chạy AI Điều tra Gemini cho vụ đang chọn',
-        hintVi: 'Bước 2',
+        groupVi: 'Thao tác nhanh',
+        labelVi: 'Chạy Trợ lý AI Điều tra cho vụ đang chọn',
+        hintVi: 'Bước 1',
         icon: <Sparkles className="w-4 h-4 text-violet-400" />,
         run: () => {
           onSelectView('INVESTIGATION');
@@ -123,9 +123,9 @@ export const CommandPaletteModal = ({
       },
       {
         id: 'act-playbook',
-        groupVi: 'Thao tác Điều tra Nhanh',
-        labelVi: 'Duyệt Playbook & Kích hoạt Lá chắn Cộng đồng',
-        hintVi: 'Bước 3',
+        groupVi: 'Thao tác nhanh',
+        labelVi: 'Duyệt chặn tài khoản & Bật Lá chắn bảo vệ Ví',
+        hintVi: 'Bước 2',
         icon: <Lock className="w-4 h-4 text-amber-400" />,
         run: () => {
           onSelectView('INVESTIGATION');
@@ -134,36 +134,36 @@ export const CommandPaletteModal = ({
       },
       {
         id: 'act-wallet-modal',
-        groupVi: 'Thao tác Điều tra Nhanh',
-        labelVi: 'Mở nhanh Điện thoại Ví MoMo để Test Chặn',
-        hintVi: 'Bước 4',
+        groupVi: 'Thao tác nhanh',
+        labelVi: 'Mở nhanh Điện thoại Ví MoMo để thử chuyển tiền',
+        hintVi: 'Bước 3',
         icon: <Smartphone className="w-4 h-4 text-emerald-400" />,
         run: onOpenWallet,
       },
       {
         id: 'act-auto-demo',
-        groupVi: 'Thao tác Điều tra Nhanh',
+        groupVi: 'Thao tác nhanh',
         labelVi: 'Chạy Trình diễn Tự động Khép kín (15 giây)',
-        hintVi: 'Auto Demo',
+        hintVi: 'Tự động',
         icon: <Play className="w-4 h-4 text-amber-400" />,
         run: onRunAutoDemo,
       },
       {
         id: 'act-toggle-role',
-        groupVi: 'Phân quyền & Hệ thống',
+        groupVi: 'Vai trò & Dữ liệu',
         labelVi:
           operatorRole === 'L2_CHECKER'
-            ? 'Chuyển sang quyền Chuyên viên L1 (Maker)'
-            : 'Chuyển sang quyền Quản lý Rủi ro L2 (Checker)',
-        hintVi: 'Maker-Checker',
+            ? 'Đổi sang vai trò Chuyên viên L1 (Người đề xuất)'
+            : 'Đổi sang vai trò Quản lý Rủi ro L2 (Người duyệt)',
+        hintVi: 'Đổi quyền',
         icon: <UserCog className="w-4 h-4 text-cyan-400" />,
         run: () => onChangeRole(operatorRole === 'L2_CHECKER' ? 'L1_MAKER' : 'L2_CHECKER'),
       },
       {
         id: 'act-reset',
-        groupVi: 'Phân quyền & Hệ thống',
-        labelVi: 'Đặt lại toàn bộ dữ liệu gốc (Reset Workspace)',
-        hintVi: 'Reset',
+        groupVi: 'Vai trò & Dữ liệu',
+        labelVi: 'Khôi phục toàn bộ dữ liệu mẫu ban đầu',
+        hintVi: 'Đặt lại',
         icon: <RotateCcw className="w-4 h-4 text-slate-300" />,
         run: onResetDemo,
       },
@@ -245,7 +245,7 @@ export const CommandPaletteModal = ({
                 onClose();
               }
             }}
-            placeholder="Gõ tên phân hệ, mã vụ việc (ALT-...), hoặc hành động..."
+            placeholder="Gõ tên màn hình, tên vụ việc, hoặc thao tác cần làm..."
             className="flex-1 bg-transparent text-sm text-white placeholder:text-slate-400 focus:outline-none"
           />
           <button

@@ -314,7 +314,7 @@ export const OverviewDashboardView = ({
                     isLiveFeedEnabled ? 'text-emerald-400 animate-pulse' : 'text-slate-400'
                   }`}
                 />
-                <span className="hidden sm:inline">{isLiveFeedEnabled ? 'Live: Bật' : 'Live Feed'}</span>
+                <span className="hidden sm:inline">{isLiveFeedEnabled ? 'Tự động: Bật' : 'Cảnh báo Tự động'}</span>
               </button>
             )}
 
@@ -568,7 +568,7 @@ export const OverviewDashboardView = ({
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
             <Layers className="w-4 h-4 text-cyan-400" />
             <span>
-              Xem thêm cho Giám khảo: Đối chứng Rule Cũ vs AegisOps AI &amp; Kiến trúc Bảo vệ 4 Tầng
+              Xem thêm: So sánh với Cách kiểm tra Cũ &amp; Quy trình Bảo vệ 4 Tầng
             </span>
           </div>
           <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 shrink-0">
@@ -594,7 +594,7 @@ export const OverviewDashboardView = ({
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  Đối chứng Shadow Mode
+                  So sánh với Cách cũ
                 </button>
                 <button
                   type="button"
@@ -605,7 +605,7 @@ export const OverviewDashboardView = ({
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  Kiến trúc 4 Tầng
+                  Quy trình 4 Tầng
                 </button>
               </div>
 
@@ -643,7 +643,7 @@ export const OverviewDashboardView = ({
                       </div>
                       <div className="text-slate-200 font-semibold">{alert.title}</div>
                       <div className="p-2 rounded-lg bg-slate-900 text-slate-400">
-                        <strong className="text-rose-300">Rule cũ:</strong>{' '}
+                        <strong className="text-rose-300">Cách kiểm tra cũ:</strong>{' '}
                         {alert.traditionalRuleReason}
                       </div>
                       <div className="p-2 rounded-lg bg-emerald-950/30 border border-emerald-500/20 text-emerald-200">
@@ -658,23 +658,23 @@ export const OverviewDashboardView = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 text-xs">
                 {[
                   {
-                    step: 'Tầng 1 • Input & Telemetry',
-                    desc: 'Giao dịch, ảnh chat OCR, VietQR EMVCo & tín hiệu QĐ 2345.',
+                    step: 'Tầng 1 • Thu thập Dữ liệu',
+                    desc: 'Tiếp nhận lịch sử chuyển tiền, ảnh chụp tin nhắn, mã VietQR và dấu hiệu xác thực.',
                     accent: 'border-violet-500/30 text-violet-200',
                   },
                   {
-                    step: 'Tầng 2 • 5 Công cụ Định lượng',
-                    desc: 'Z-Score, BFS Mule Ring, Smurfing Entropy & kiểm tra ATO/HMAC.',
+                    step: 'Tầng 2 • 5 Bộ kiểm tra Tự động',
+                    desc: 'So sánh thói quen chi tiêu, dò nhóm tài khoản lừa đảo và phát hiện đăng nhập lạ.',
                     accent: 'border-cyan-500/30 text-cyan-200',
                   },
                   {
-                    step: 'Tầng 3 • Gemini AI + Citation Gate',
-                    desc: 'Suy luận giải thích bằng tiếng Việt, kiểm định mã bằng chứng tồn tại.',
+                    step: 'Tầng 3 • Trợ lý AI Giải thích',
+                    desc: 'Tóm tắt nguyên nhân bằng tiếng Việt rõ ràng và chỉ trích dẫn bằng chứng có thật.',
                     accent: 'border-amber-500/30 text-amber-200',
                   },
                   {
-                    step: 'Tầng 4 • Lá chắn Ví Mô phỏng',
-                    desc: 'Đèn 3 màu, chặn STK lừa đảo & hoàn tiền Clawback sổ cái kép.',
+                    step: 'Tầng 4 • Lá chắn Bảo vệ Ví',
+                    desc: 'Hiện đèn cảnh báo 3 màu, chặn chuyển tiền vào tài khoản rác và hỗ trợ hoàn tiền.',
                     accent: 'border-emerald-500/30 text-emerald-200',
                   },
                 ].map((layer) => (

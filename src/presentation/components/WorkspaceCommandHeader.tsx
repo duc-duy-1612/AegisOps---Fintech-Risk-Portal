@@ -57,33 +57,33 @@ interface WorkspaceCommandHeaderProps {
 const VIEW_TITLES: Record<WorkspaceViewId, { titleVi: string; descVi: string }> = {
   DASHBOARD: {
     titleVi: 'Tổng quan Vận hành',
-    descVi: 'Phát hiện lừa đảo chuyển tiền & chặn tài khoản rác theo thời gian thực',
+    descVi: 'Phát hiện lừa đảo chuyển tiền & chặn tài khoản lừa đảo theo thời gian thực',
   },
   INVESTIGATION: {
     titleVi: 'Trung tâm Điều tra',
-    descVi: 'Đồ thị dòng tiền BFS, 5 công cụ định lượng & Trợ lý Gemini có kiểm định trích dẫn',
+    descVi: 'Xem đầu đuôi vụ việc, sơ đồ dòng tiền và duyệt bật lá chắn bảo vệ ví',
   },
   CASE_BUILDER: {
     titleVi: 'Nhập Hồ sơ Kiểm thử',
-    descVi: 'Tự tạo kịch bản mô phỏng 4 phần hoặc tải ảnh mẫu OCR (chỉ dùng dữ liệu giả lập)',
+    descVi: 'Tự tạo tình huống lừa đảo mẫu hoặc tải ảnh chụp chuyển tiền để thử nghiệm',
   },
   WALLET_SHIELD: {
     titleVi: 'Ví MoMo & Lá chắn Người dùng',
-    descVi: 'Kiểm chứng chặn chuyển tiền vào tài khoản rác, đèn 3 màu & đối soát Bill tiểu thương',
+    descVi: 'Thử chuyển tiền để xem đèn cảnh báo 3 màu, chặn tài khoản rác và kiểm tra hóa đơn',
   },
   COMPLIANCE_AUDIT: {
-    titleVi: 'Pháp lý & Nhật ký Audit',
-    descVi: 'Đối chiếu QĐ 2345, TT 50/77, Luật 91/2025 & xuất biên bản SIMO ẩn danh PII',
+    titleVi: 'Pháp lý & Nhật ký Hoạt động',
+    descVi: 'Xem nhật ký xử lý, đối chiếu quy định Ngân hàng Nhà nước và xuất biên bản PDF',
   },
 };
 
 const ROLE_PILL_LABELS: Record<OperatorRole, { labelVi: string; toneClass: string }> = {
   L2_CHECKER: {
-    labelVi: 'L2 Checker',
+    labelVi: 'Quản lý L2',
     toneClass: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
   },
   L1_MAKER: {
-    labelVi: 'L1 Maker',
+    labelVi: 'Chuyên viên L1',
     toneClass: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25',
   },
   END_USER: {
@@ -119,8 +119,8 @@ export const WorkspaceCommandHeader = ({
       >
         <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
         <span className="truncate">
-          <strong className="text-amber-300">Môi trường Mô phỏng (Synthetic Contest Demo):</strong>{' '}
-          Chỉ dùng dữ liệu giả lập — không nhập CCCD, SĐT, STK hay ảnh giao dịch thật.
+          <strong className="text-amber-300">Bản Mô phỏng Dùng thử (Dữ liệu Giả lập):</strong>{' '}
+          Toàn bộ hồ sơ và số tài khoản là dữ liệu mẫu — vui lòng không nhập CCCD, SĐT hay ảnh giao dịch thật.
         </span>
       </div>
 
@@ -149,7 +149,7 @@ export const WorkspaceCommandHeader = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Tìm mã vụ, STK..."
+                placeholder="Tìm tên vụ việc, số tài khoản..."
                 className="w-full bg-slate-900/90 border border-slate-800 focus:border-amber-400/80 rounded-xl pl-8 pr-7 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none transition-colors"
               />
               {searchQuery && (
