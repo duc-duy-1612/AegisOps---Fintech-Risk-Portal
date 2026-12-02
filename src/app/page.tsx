@@ -24,6 +24,7 @@ import { WalletShieldWorkspaceView } from '@/presentation/components/WalletShiel
 import { ComplianceAuditWorkspaceView } from '@/presentation/components/ComplianceAuditWorkspaceView';
 import { ToastNotificationStack } from '@/presentation/components/ToastNotificationStack';
 import { CommandPaletteModal } from '@/presentation/components/CommandPaletteModal';
+import { buildPlainCaseStory } from '@/presentation/utils/human-labels';
 
 export default function AegisOpsHomePage() {
   const {
@@ -379,9 +380,43 @@ export default function AegisOpsHomePage() {
             />
           )}
 
-          {activeView === 'INVESTIGATION' && (
-            <>
-              {isSplitScreen && (
+          {activeView === 'INVESTIGATION' && (() => {
+            const plainStory = buildPlainCaseStory({
+              alert: selectedAlert,
+              accounts: workspaceState.accounts,
+              transactions: workspaceState.transactions,
+              hasReport: Boolean(activeReport),
+              isMitigated: selectedAlert.status === 'MITIGATED',
+              isSafe: selectedAlert.status === 'DISMISSED_SAFE',
+            });
+            return (
+              <>
+                {/* Plain-Vietnamese Case Context Banner (Tóm tắt Đầu đuôi Vụ việc) */}
+                <section className="mb-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <span className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">
+                        Đầu đuôi Vụ việc
+                      </span>
+                      <span className="text-xs font-bold text-white break-words">
+                        {plainStory.senderLabelVi} → {plainStory.recipientLabelVi}
+                      </span>
+                    </div>
+                    {plainStory.totalAmountVnd > 0 && (
+                      <span className="px-2.5 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300 shrink-0">
+                        Tổng tiền liên quan: {plainStory.totalAmountVnd.toLocaleString('vi-VN')} ₫
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-200 leading-relaxed break-words">
+                    {plainStory.storyVi}
+                  </p>
+                  <div className="text-[11px] text-cyan-300 font-medium break-words">
+                    Gợi ý thao tác tiếp theo: <span className="text-slate-200">{plainStory.nextStepVi}</span>
+                  </div>
+                </section>
+
+                {isSplitScreen && (
                 <AlertTriageQueue
                   alerts={filteredAlerts.length > 0 ? filteredAlerts : workspaceState.alerts}
                   forensicsMap={forensicsMap}
@@ -437,6 +472,7 @@ export default function AegisOpsHomePage() {
                   <EvidenceTelemetryTabs
                     alertId={selectedAlert.id}
                     primaryAccountId={selectedAlert.primaryAccountId}
+                    accounts={workspaceState.accounts}
                     inputSpec={activeInputSpec}
                     evidences={workspaceState.evidences}
                     authLogs={workspaceState.authLogs}
@@ -527,7 +563,8 @@ export default function AegisOpsHomePage() {
                 )}
               </div>
             </>
-          )}
+            );
+          })()}
 
           {activeView === 'CASE_BUILDER' && (
             <LiveSandboxModal

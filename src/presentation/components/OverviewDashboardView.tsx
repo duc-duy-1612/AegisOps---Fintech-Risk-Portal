@@ -68,15 +68,15 @@ const SCENARIO_TAG_META: Record<
   { labelVi: string; pillClass: string }
 > = {
   MULTIMODAL_APP_FRAUD: {
-    labelVi: 'Lừa đảo APP Fraud',
+    labelVi: 'Lừa đảo giả danh',
     pillClass: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
   },
   CYBER_ATO_MULE: {
-    labelVi: 'Chiếm đoạt ATO',
+    labelVi: 'Chiếm đoạt tài khoản',
     pillClass: 'bg-red-500/10 text-red-300 border-red-500/25',
   },
   BUSINESS_LOGIC_RACE: {
-    labelVi: 'Lỗi API Race',
+    labelVi: 'Tấn công lỗi thanh toán',
     pillClass: 'bg-violet-500/10 text-violet-300 border-violet-500/25',
   },
   SMART_FALSE_POSITIVE: {
@@ -84,7 +84,7 @@ const SCENARIO_TAG_META: Record<
     pillClass: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25',
   },
   CUSTOM_SANDBOX: {
-    labelVi: 'Hồ sơ Tự tạo',
+    labelVi: 'Hồ sơ tự tạo',
     pillClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
   },
 };
@@ -147,11 +147,14 @@ export const OverviewDashboardView = ({
       {/* 1. Focused 3-Second Onboarding Banner (What it does + How to use it) */}
       <section className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
+            <span>AegisOps • Nền tảng AI Chống Lừa đảo &amp; Bảo vệ Ví MoMo</span>
+          </div>
           <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
-            Điều tra giao dịch nghi lừa đảo &amp; bật Lá chắn Ví trong &lt;10 giây
+            Phát hiện giao dịch lừa đảo &amp; bật Lá chắn bảo vệ Ví ngay trong 1 chạm
           </h2>
           <p className="text-xs text-slate-300 leading-relaxed">
-            AegisOps phân tích dòng tiền bằng <strong className="text-white">5 công cụ định lượng + Gemini AI</strong> để phát hiện tài khoản rác và ngăn chuyển tiền nhầm ngay trên Ví MoMo mô phỏng.
+            Đây là không gian làm việc giúp chuyên viên rủi ro xem nhanh đầu đuôi vụ việc nghi lừa đảo, nhờ <strong className="text-white">Trợ lý AI</strong> phân tích bằng chứng và bật ngay lá chắn ngăn chuyển tiền nhầm trên Ví MoMo mô phỏng.
           </p>
           {/* Ultra-clear 3-Step Usage Guide */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-slate-400">
@@ -159,21 +162,21 @@ export const OverviewDashboardView = ({
               <span className="w-4 h-4 rounded-full bg-slate-800 text-amber-300 font-bold text-[10px] inline-flex items-center justify-center">
                 1
               </span>
-              Chọn 1 vụ việc bên dưới
+              Bấm vào 1 vụ việc bên dưới để xem đầu đuôi
             </span>
             <span className="text-slate-600">→</span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-4 h-4 rounded-full bg-slate-800 text-cyan-300 font-bold text-[10px] inline-flex items-center justify-center">
                 2
               </span>
-              Bấm <strong className="text-slate-200">AI Điều tra</strong> &amp; duyệt Playbook
+              Bấm <strong className="text-slate-200">AI Điều tra</strong> &amp; duyệt chặn
             </span>
             <span className="text-slate-600">→</span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-4 h-4 rounded-full bg-slate-800 text-emerald-300 font-bold text-[10px] inline-flex items-center justify-center">
                 3
               </span>
-              Thử chuyển tiền trên <strong className="text-slate-200">Ví MoMo</strong> để xem chặn thật
+              Thử chuyển tiền trên <strong className="text-slate-200">Ví MoMo</strong> để kiểm chứng chặn
             </span>
           </div>
         </div>
@@ -432,16 +435,20 @@ export const OverviewDashboardView = ({
                 const isLowRisk = score < 30;
 
                 return (
-                  <tr key={alert.id} className="hover:bg-slate-800/35 transition-colors">
+                  <tr
+                    key={alert.id}
+                    onClick={() => onOpenAlertInvestigation(alert.id)}
+                    className="cursor-pointer hover:bg-slate-800/45 transition-colors"
+                  >
                     <td className="py-3 px-3 max-w-md">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-bold text-amber-300 whitespace-nowrap">
-                          {alert.id}
-                        </span>
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
                         <span
                           className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${tagMeta.pillClass}`}
                         >
                           {tagMeta.labelVi}
+                        </span>
+                        <span className="text-[10px] font-medium text-slate-400 whitespace-nowrap">
+                          Mã vụ: {alert.id}
                         </span>
                       </div>
                       <div className="font-semibold text-white leading-snug">{alert.title}</div>
@@ -514,7 +521,10 @@ export const OverviewDashboardView = ({
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => onEditAlertSpec(alert.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onEditAlertSpec(alert.id);
+                          }}
                           title="Chỉnh sửa thông số kịch bản"
                           className="cursor-pointer p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-colors"
                         >
@@ -522,7 +532,10 @@ export const OverviewDashboardView = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => onOpenAlertInvestigation(alert.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenAlertInvestigation(alert.id);
+                          }}
                           className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-colors"
                         >
                           <span>Điều tra</span>

@@ -15,6 +15,7 @@ import {
 import { evaluateLiveCaseInputPreview } from '@/domain/sandbox-synthesizer';
 import { inspectMaliciousUrlsAndApks } from '@/domain/forensics-analyzers';
 import type {
+  Account,
   ApiSecurityEvent,
   AuditLogEntry,
   AuthSessionLog,
@@ -23,10 +24,17 @@ import type {
   Transaction,
   UrlThreatFinding,
 } from '@/domain/types';
+import {
+  formatAccountDisplay,
+  formatAuthEventVi,
+  formatChannelVi,
+  formatHumanAuditLabel,
+} from '@/presentation/utils/human-labels';
 
 interface EvidenceTelemetryTabsProps {
   alertId: string;
   primaryAccountId: string;
+  accounts?: Account[];
   inputSpec: StandardCaseInputSpec | null;
   evidences: EvidenceArtifact[];
   authLogs: AuthSessionLog[];
@@ -45,6 +53,7 @@ type TabKey = 'MULTIMODAL' | 'INPUT_SPEC' | 'LEDGER_API' | 'AUTH_LOGS' | 'AUDIT'
 export const EvidenceTelemetryTabs = ({
   alertId,
   primaryAccountId,
+  accounts = [],
   inputSpec,
   evidences,
   authLogs,
@@ -205,10 +214,10 @@ export const EvidenceTelemetryTabs = ({
           <div className="space-y-2.5">
             {urlFindings.length > 0 && (
               <div className="p-3 rounded-xl border border-rose-500/40 bg-rose-950/30 space-y-1.5 text-xs">
-                <div className="font-bold text-rose-300 flex items-center justify-between gap-2">
-                  <span>Bộ giải phẫu Link Phishing, Tên miền Giả mạo &amp; Tệp .APK ({urlFindings.length})</span>
-                  <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-500/30">
-                    Cyber Threat Intel
+                <div className="font-bold text-rose-300 flex flex-wrap items-center justify-between gap-2">
+                  <span>Phát hiện Đường link Giả mạo trong Bằng chứng ({urlFindings.length})</span>
+                  <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px]">
+                    Link giả lập minh họa — Không phải web thật
                   </span>
                 </div>
                 {urlFindings.map((uf) => (
@@ -481,12 +490,12 @@ export const EvidenceTelemetryTabs = ({
                     Giao dịch {tx.id} • {tx.amountVnd.toLocaleString('vi-VN')} ₫
                   </span>
                   <span className="text-slate-200 font-semibold">
-                    Từ <strong>{tx.senderAccountId}</strong> → Nhận:{' '}
-                    <strong className="text-red-300">{tx.receiverAccountId}</strong>
+                    Từ <strong>{formatAccountDisplay(tx.senderAccountId, accounts)}</strong> → Nhận:{' '}
+                    <strong className="text-red-300">{formatAccountDisplay(tx.receiverAccountId, accounts)}</strong>
                   </span>
                 </div>
                 <p className="text-slate-300 text-xs">
-                  Kênh: <strong>{tx.channel}</strong> • Thiết bị: <strong className="text-cyan-300">{tx.deviceId}</strong> • Nội dung: &ldquo;{tx.message}&rdquo;
+                  Kênh: <strong>{formatChannelVi(tx.channel)}</strong> • Thiết bị: <strong className="text-cyan-300">{tx.deviceId}</strong> • Nội dung: &ldquo;{tx.message}&rdquo;
                 </p>
               </div>
             ))}
@@ -518,7 +527,8 @@ export const EvidenceTelemetryTabs = ({
             >
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <span className="font-bold text-cyan-300">
-                  {log.id} • {log.eventType}
+                  {formatAuthEventVi(log.eventType)}{' '}
+                  <span className="text-[10px] font-normal text-slate-400">({log.id})</span>
                 </span>
                 <span className="text-slate-300 font-semibold">
                   Thiết bị: <strong className="text-white">{log.deviceId}</strong> • IP {log.ipAddress} ({log.location})
@@ -532,25 +542,36 @@ export const EvidenceTelemetryTabs = ({
           auditLogs
             .slice()
             .reverse()
-            .map((aud) => (
-              <div
-                key={aud.id}
-                className="p-2.5 rounded-xl border border-slate-800 bg-slate-950/80 text-xs flex items-start justify-between gap-3"
-              >
-                <div className="flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-emerald-300">
-                      [{aud.actor}] {aud.action} ({aud.alertId})
+            .map((aud) => {
+              const label = formatHumanAuditLabel(aud);
+              return (
+                <div
+                  key={aud.id}
+                  className="p-2.5 rounded-xl border border-slate-800 bg-slate-950/80 text-xs flex items-start justify-between gap-3"
+                >
+                  <div className="flex items-start gap-2 min-w-0">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                        <span
+                          className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold ${label.actorBadgeClass}`}
+                        >
+                          {label.actorVi}
+                        </span>
+                        <span className="font-bold text-white break-words">
+                          {label.actionVi}
+                        </span>
+                      </div>
+                      <div className="text-slate-300 text-xs mt-0.5 break-words">{aud.detailsVi}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5">Hồ sơ: {aud.alertId}</div>
                     </div>
-                    <div className="text-slate-200 text-xs mt-0.5">{aud.detailsVi}</div>
                   </div>
+                  <span suppressHydrationWarning className="text-xs text-slate-400 shrink-0">
+                    {new Date(aud.timestamp).toLocaleTimeString('vi-VN')}
+                  </span>
                 </div>
-                <span suppressHydrationWarning className="text-xs text-slate-400 shrink-0">
-                  {new Date(aud.timestamp).toLocaleTimeString('vi-VN')}
-                </span>
-              </div>
-            ))}
+              );
+            })}
       </div>
 
       {zoomedImage && (

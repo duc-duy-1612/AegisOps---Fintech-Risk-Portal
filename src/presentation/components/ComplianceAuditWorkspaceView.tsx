@@ -22,6 +22,7 @@ import {
   StructuredRegulatoryCards,
   StructuredSummaryPoints,
 } from './StructuredSummaryPoints';
+import { formatHumanAuditLabel } from '@/presentation/utils/human-labels';
 
 interface ComplianceAuditWorkspaceViewProps {
   alerts: FraudAlert[];
@@ -249,25 +250,38 @@ export const ComplianceAuditWorkspaceView = ({
         </div>
 
         <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
-          {filteredLogs.map((aud) => (
-            <div
-              key={aud.id}
-              className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-start justify-between gap-2.5"
-            >
-              <div className="flex items-start gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold text-emerald-300">
-                    [{aud.actor}] {aud.action} • {aud.alertId}
+          {filteredLogs.map((aud) => {
+            const label = formatHumanAuditLabel(aud);
+            return (
+              <div
+                key={aud.id}
+                className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-start justify-between gap-2.5"
+              >
+                <div className="flex items-start gap-2 min-w-0">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span
+                        className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold ${label.actorBadgeClass}`}
+                      >
+                        {label.actorVi}
+                      </span>
+                      <span className="font-bold text-white break-words">
+                        {label.actionVi}
+                      </span>
+                    </div>
+                    <p className="text-slate-300 leading-relaxed break-words">{aud.detailsVi}</p>
+                    <div className="text-[10px] text-slate-500 mt-1 break-words">
+                      Hồ sơ: {aud.alertId}
+                    </div>
                   </div>
-                  <p className="text-slate-200 mt-0.5 leading-relaxed">{aud.detailsVi}</p>
                 </div>
+                <span suppressHydrationWarning className="text-[11px] text-slate-400 shrink-0">
+                  {new Date(aud.timestamp).toLocaleTimeString('vi-VN')}
+                </span>
               </div>
-              <span suppressHydrationWarning className="text-[11px] text-slate-400 shrink-0">
-                {new Date(aud.timestamp).toLocaleTimeString('vi-VN')}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
