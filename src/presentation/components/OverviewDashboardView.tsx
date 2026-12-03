@@ -21,8 +21,9 @@ import {
   Upload,
   UserCheck,
 } from 'lucide-react';
-import { exportCasesToCsv, generateSampleBatchCsv } from '@/domain/batch-io';
+import { generateSampleBatchCsv } from '@/domain/batch-io';
 import { computeDashboardKpiMetrics } from '@/domain/dashboard-kpis';
+import { exportCasesToXlsxBytes } from '@/presentation/utils/excel-exporter';
 import type {
   Account,
   AuditLogEntry,
@@ -132,8 +133,12 @@ export const OverviewDashboardView = ({
   const activeShieldCount = activeShieldRules.filter((r) => r.active).length;
   const firstCaseId = alerts[0]?.id ?? 'ALT-APP-003';
 
-  const triggerDownload = (content: string, fileName: string, mime: string) => {
-    const blob = new Blob([content], { type: mime });
+  const triggerDownload = (content: string | Uint8Array, fileName: string, mime: string) => {
+    const part: BlobPart =
+      typeof content === 'string'
+        ? content
+        : content.buffer.slice(content.byteOffset, content.byteOffset + content.byteLength) as ArrayBuffer;
+    const blob = new Blob([part], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -366,16 +371,19 @@ export const OverviewDashboardView = ({
               type="button"
               onClick={() =>
                 triggerDownload(
-                  exportCasesToCsv(alerts, accounts, forensicsMap),
-                  'AegisOps_Report_Export.csv',
-                  'text/csv;charset=utf-8;'
+                  exportCasesToXlsxBytes(alerts, accounts, forensicsMap, {
+                    blockedAndRecoveredVnd: kpi.totalConfirmedBlockedAndRecoveredVnd,
+                    activeShieldCount,
+                  }),
+                  'AegisOps_Bao_Cao_Rui_Ro.xlsx',
+                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                 )
               }
-              title="Xuất báo cáo ra CSV"
-              className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
+              title="Xuất báo cáo định dạng Excel (.xlsx) chuẩn cột & hàng"
+              className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-slate-400" />
-              <span className="hidden lg:inline">Xuất CSV</span>
+              <Download className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="hidden lg:inline">Xuất Excel</span>
             </button>
           </div>
         </div>

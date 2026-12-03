@@ -197,15 +197,23 @@ export const humanizeVietnameseText = (
     );
   }
 
-  // Replace technical device/machine jargon with everyday Vietnamese
+  // Replace technical device/machine jargon with everyday Vietnamese (longer phrases first to avoid duplication)
   const replacements: [RegExp, string][] = [
+    [/\bmáy giả lập\s+DEV-EMU-666\b/gi, 'máy giả lập nghi vấn'],
     [/\bDEV-EMU-666\b/g, 'máy giả lập nghi vấn'],
+    [/\bBusiness Logic Abuse\b/gi, 'Lợi dụng lỗi thanh toán'],
+    [/\bSmart False Positive\b/gi, 'Tránh khóa oan'],
+    [/\bCyber ATO\b/gi, 'Chiếm đoạt tài khoản'],
+    [/\bPersistent Session Hijack\b/gi, 'Chiếm giữ phiên đăng nhập'],
+    [/^APP Fraud\b/i, 'Lừa đảo thao túng tâm lý'],
+    [/\bAPP Fraud\b/gi, 'lừa đảo thao túng tâm lý'],
     [/\bSmurfing Entropy\b/gi, 'chỉ số chia nhỏ giao dịch'],
     [/\bSmurfing\b/gi, 'chia nhỏ giao dịch'],
     [/\bMule Cluster\b/gi, 'nhóm tài khoản nghi lừa đảo'],
     [/\bMule Ring\b/gi, 'đường dây tài khoản rác'],
-    [/\bTài khoản Mule\b/gi, 'Tài khoản nhận nghi lừa đảo'],
-    [/\btài khoản Mule\b/gi, 'tài khoản nhận nghi lừa đảo'],
+    [/\bTài khoản Mule\b/g, 'Tài khoản nhận nghi lừa đảo'],
+    [/\btài khoản Mule\b/g, 'tài khoản nhận nghi lừa đảo'],
+    [/\bTK\s+Mule\b/gi, 'tài khoản nghi lừa đảo'],
     [/\bMule\b/g, 'tài khoản nghi lừa đảo'],
     [/\bFan-In\b/gi, 'nhiều nạn nhân chuyển về cùng 1 tài khoản'],
     [/\bRace Condition\s*\(TOCTOU\)/gi, 'gửi nhiều lệnh cùng lúc để trục lợi'],
@@ -214,6 +222,8 @@ export const humanizeVietnameseText = (
     [/\bRefresh Token Replay\b/gi, 'dùng lại phiên đăng nhập cũ trên máy lạ'],
     [/\bRefresh Token\b/gi, 'phiên đăng nhập cũ'],
     [/\bWebhook HMAC\b/gi, 'chữ ký xác nhận thanh toán'],
+    [/\bWebhook\b/gi, 'thông báo thanh toán'],
+    [/\bCallback\b/gi, 'Phản hồi xác nhận'],
     [/\bchữ ký HMAC\b/gi, 'chữ ký xác nhận bảo mật'],
     [/\bTrust Dampeners?\b/gi, 'điểm tin cậy giảm trừ rủi ro'],
     [/\bShadow Mode\b/gi, 'so sánh đối chứng'],
@@ -222,7 +232,6 @@ export const humanizeVietnameseText = (
     [/\bBipartite\b/gi, 'liên kết thiết bị'],
     [/\bIn-Call Coercion\b/gi, 'vừa nghe điện thoại lạ vừa chuyển tiền'],
     [/\bZ-Score\b/gi, 'mức lệch so với chi tiêu thường ngày'],
-    [/\bAPP Fraud\b/gi, 'lừa đảo thao túng tâm lý'],
     [/\bATO\b/g, 'chiếm đoạt tài khoản'],
     [/\bBiometric Step-Up\b/gi, 'xác thực khuôn mặt'],
     [/\bLiveness\b/gi, 'nhận diện khuôn mặt thật'],
