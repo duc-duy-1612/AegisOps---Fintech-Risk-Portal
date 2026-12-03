@@ -556,3 +556,282 @@ export const exportCasesToXlsxBytes = (
     { name: 'xl/worksheets/sheet2.xml', data: utf8Encode(sheet2Xml) },
   ]);
 };
+
+export interface SampleExcelCaseRow {
+  customTitle: string;
+  senderName: string;
+  senderAccountNumber: string;
+  amountVnd: number;
+  splitTxCount: number;
+  channelVi: string;
+  recipientAccountNumber: string;
+  recipientOwnerName: string;
+  recipientTypeVi: string;
+  inCallCoercionVi: 'Có' | 'Không';
+  securitySignalVi: string;
+  crossVictimFanInCount: number;
+  rawTranscript: string;
+}
+
+export const DEFAULT_SAMPLE_EXCEL_ROWS: SampleExcelCaseRow[] = [
+  {
+    customTitle: '[Mẫu] Giả danh Shipper gửi link hoàn tiền 14.5 triệu',
+    senderName: 'Trần Minh Thư',
+    senderAccountNumber: '0915222333',
+    amountVnd: 14_500_000,
+    splitTxCount: 1,
+    channelVi: 'VietQR',
+    recipientAccountNumber: '1903777666555',
+    recipientOwnerName: 'LE VAN TUNG',
+    recipientTypeVi: 'Nghi lừa đảo (TK mới)',
+    inCallCoercionVi: 'Có',
+    securitySignalVi: 'Máy giả lập nghi vấn',
+    crossVictimFanInCount: 2,
+    rawTranscript:
+      'Shipper giao hàng gọi điện kéo dài 18 phút yêu cầu bấm link hoàn tiền hội viên và chuyển gấp 14.500.000 đ vào STK 1903777666555.',
+  },
+  {
+    customTitle: '[Mẫu] Chiếm đoạt tài khoản & chia nhỏ 36 triệu qua 3 lệnh',
+    senderName: 'Võ Thành Đạt',
+    senderAccountNumber: '0987666111',
+    amountVnd: 36_000_000,
+    splitTxCount: 3,
+    channelVi: 'Ví MoMo',
+    recipientAccountNumber: '1903111222333',
+    recipientOwnerName: 'PHAM VAN DUNG',
+    recipientTypeVi: 'Nghi lừa đảo (TK mới)',
+    inCallCoercionVi: 'Không',
+    securitySignalVi: 'Máy giả lập • Đổi MK phiên vẫn sống',
+    crossVictimFanInCount: 1,
+    rawTranscript:
+      'Phát hiện phiên đăng nhập vẫn tồn tại sau khi khách đổi mật khẩu trên máy giả lập và chia nhỏ 3 lệnh 12 triệu liên tiếp.',
+  },
+  {
+    customTitle: '[Mẫu] Đóng học phí Đại học Quốc gia TP.HCM (An toàn)',
+    senderName: 'Nguyễn Hải Đăng',
+    senderAccountNumber: '0903444555',
+    amountVnd: 22_000_000,
+    splitTxCount: 1,
+    channelVi: 'VietQR',
+    recipientAccountNumber: '1188999000888',
+    recipientOwnerName: 'DAI HOC QUOC GIA TPHCM',
+    recipientTypeVi: 'Đơn vị uy tín (Bệnh viện/Trường)',
+    inCallCoercionVi: 'Không',
+    securitySignalVi: 'Thiết bị chính chủ an toàn',
+    crossVictimFanInCount: 0,
+    rawTranscript:
+      'Đóng học phí học kỳ 2 năm 2026 qua cổng VietQR chính thức của nhà trường trên điện thoại quen thuộc.',
+  },
+];
+
+/**
+ * Generates a beautifully formatted OOXML .xlsx template workbook matching the
+ * exact visual layout of the exported risk report, with Sheet 1 for case entry
+ * and Sheet 2 explaining every column in plain Vietnamese.
+ */
+export const exportSampleTemplateXlsxBytes = (
+  rows: SampleExcelCaseRow[] = DEFAULT_SAMPLE_EXCEL_ROWS,
+  titleBannerVi = 'BIỂU MẪU NHẬP HÀNG LOẠT HỒ SƠ KIỂM THỬ — AEGISOPS'
+): Uint8Array => {
+  const headers = [
+    { label: 'Tiêu đề vụ việc', width: 38 },
+    { label: 'Tên người chuyển', width: 20 },
+    { label: 'SĐT / TK người chuyển', width: 18 },
+    { label: 'Số tiền chuyển (VNĐ)', width: 18 },
+    { label: 'Số lệnh chia nhỏ', width: 14 },
+    { label: 'Kênh giao dịch', width: 16 },
+    { label: 'Số TK người nhận', width: 20 },
+    { label: 'Tên chủ TK nhận', width: 24 },
+    { label: 'Loại TK nhận', width: 26 },
+    { label: 'Đang nghe cuộc gọi lạ', width: 16 },
+    { label: 'Dấu hiệu thiết bị / Phiên lạ', width: 28 },
+    { label: 'Số nạn nhân liên quan', width: 16 },
+    { label: 'Nội dung tin nhắn / Bằng chứng mô tả', width: 44 },
+  ];
+
+  const colXml = headers
+    .map(
+      (h, idx) =>
+        `<col min="${idx + 1}" max="${idx + 1}" width="${h.width}" customWidth="1"/>`
+    )
+    .join('');
+
+  const lastCol = colLetter(headers.length - 1);
+  const sheet1Rows: string[] = [];
+
+  // Row 1: Title Banner
+  sheet1Rows.push(
+    `<row r="1" ht="34" customHeight="1">${headers
+      .map((_, idx) => textCell(`${colLetter(idx)}1`, idx === 0 ? titleBannerVi : '', 1))
+      .join('')}</row>`
+  );
+
+  // Row 2: Subtitle Instruction
+  const subText =
+    'Chỉnh sửa hoặc thêm dòng mới từ Dòng 5 trở xuống (tối đa 15 hồ sơ/lần) • Lưu file .xlsx rồi tải lên nút "Nhập Excel / CSV" trên trang Tổng quan';
+  sheet1Rows.push(
+    `<row r="2" ht="22" customHeight="1">${headers
+      .map((_, idx) => textCell(`${colLetter(idx)}2`, idx === 0 ? subText : '', 2))
+      .join('')}</row>`
+  );
+
+  // Row 3: Spacer
+  sheet1Rows.push(`<row r="3" ht="8" customHeight="1"/>`);
+
+  // Row 4: Table Headers
+  sheet1Rows.push(
+    `<row r="4" ht="30" customHeight="1">${headers
+      .map((h, idx) => textCell(`${colLetter(idx)}4`, h.label, 3))
+      .join('')}</row>`
+  );
+
+  rows.forEach((row, index) => {
+    const r = 5 + index;
+    const isOdd = index % 2 === 1;
+    const leftStyle = isOdd ? 6 : 4;
+    const centerStyle = isOdd ? 7 : 5;
+    const isSafe = /uy tín|bệnh viện|trường|an toàn/i.test(row.recipientTypeVi);
+    const typeStyle = isSafe ? 10 : 8;
+    const callStyle = row.inCallCoercionVi === 'Có' ? 8 : centerStyle;
+    const signalStyle = isSafe ? 10 : 9;
+
+    const estLines = Math.max(
+      Math.ceil(row.customTitle.length / 32),
+      Math.ceil(row.rawTranscript.length / 38),
+      2
+    );
+    const ht = Math.min(82, Math.max(32, estLines * 15 + 10));
+
+    const cells = [
+      textCell(`A${r}`, row.customTitle, leftStyle),
+      textCell(`B${r}`, row.senderName, leftStyle),
+      textCell(`C${r}`, row.senderAccountNumber, centerStyle),
+      numberCell(`D${r}`, row.amountVnd, isOdd ? 14 : 13),
+      numberCell(`E${r}`, row.splitTxCount, centerStyle),
+      textCell(`F${r}`, row.channelVi, centerStyle),
+      textCell(`G${r}`, row.recipientAccountNumber, centerStyle),
+      textCell(`H${r}`, row.recipientOwnerName, leftStyle),
+      textCell(`I${r}`, row.recipientTypeVi, typeStyle),
+      textCell(`J${r}`, row.inCallCoercionVi, callStyle),
+      textCell(`K${r}`, row.securitySignalVi, signalStyle),
+      numberCell(`L${r}`, row.crossVictimFanInCount, centerStyle),
+      textCell(`M${r}`, row.rawTranscript, leftStyle),
+    ].join('');
+
+    sheet1Rows.push(`<row r="${r}" ht="${ht}" customHeight="1">${cells}</row>`);
+  });
+
+  const lastDataRow = Math.max(4, 4 + rows.length);
+
+  const sheet1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetViews>
+    <sheetView tabSelected="1" workbookViewId="0">
+      <pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/>
+    </sheetView>
+  </sheetViews>
+  <sheetFormatPr defaultRowHeight="22"/>
+  <cols>${colXml}</cols>
+  <sheetData>${sheet1Rows.join('')}</sheetData>
+  <autoFilter ref="A4:${lastCol}${lastDataRow}"/>
+  <mergeCells count="2">
+    <mergeCell ref="A1:${lastCol}1"/>
+    <mergeCell ref="A2:${lastCol}2"/>
+  </mergeCells>
+  <pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.3" footer="0.3"/>
+  <pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+
+  const guideEntries: [string, string, string][] = [
+    ['Tiêu đề vụ việc', 'Bắt buộc', 'Tên ngắn gọn mô tả tình huống (VD: Giả danh Công an chuyển 20 triệu)'],
+    ['Tên người chuyển', 'Nên nhập', 'Tên giả lập của khách hàng chuyển tiền (không dùng thông tin thật)'],
+    ['SĐT / TK người chuyển', 'Nên nhập', 'Số điện thoại hoặc số ví giả lập (VD: 0915222333)'],
+    ['Số tiền chuyển (VNĐ)', 'Bắt buộc', 'Nhập số nguyên không dấu phẩy (VD: 14500000 cho 14,5 triệu đồng)'],
+    ['Số lệnh chia nhỏ', 'Từ 1 đến 5', 'Nhập 1 nếu chuyển một lần; nhập 3 nếu chia nhỏ liên tiếp nhiều lệnh'],
+    ['Kênh giao dịch', 'Chọn 1 giá trị', 'VietQR  |  Ví MoMo  |  Đổi Voucher  |  Cổng thanh toán'],
+    ['Số TK người nhận', 'Bắt buộc', 'Số tài khoản ngân hàng/ví nhận tiền giả lập (VD: 1903777666555)'],
+    ['Tên chủ TK nhận', 'Nên nhập', 'Tên người nhận hoặc đơn vị thụ hưởng giả lập'],
+    ['Loại TK nhận', 'Chọn 1 giá trị', 'Nghi lừa đảo (TK mới)  |  Đơn vị uy tín (Bệnh viện/Trường)  |  Cá nhân bình thường'],
+    ['Đang nghe cuộc gọi lạ', 'Có / Không', 'Chọn "Có" nếu khách vừa nghe điện thoại lạ kéo dài vừa chuyển tiền'],
+    ['Dấu hiệu thiết bị / Phiên lạ', 'Mô tả ngắn', 'Máy giả lập nghi vấn  |  Đổi MK phiên vẫn sống  |  Camera giả khuôn mặt  |  Gửi dồn dập 18 lệnh  |  Thiết bị chính chủ an toàn'],
+    ['Số nạn nhân liên quan', 'Từ 0 đến 4', 'Số người khác cũng vừa chuyển tiền về cùng tài khoản nhận này'],
+    ['Nội dung tin nhắn / Bằng chứng', 'Tùy chọn', 'Tóm tắt đoạn chat lừa đảo hoặc lý do chuyển tiền để Trợ lý AI phân tích'],
+  ];
+
+  const sheet2Rows: string[] = [
+    `<row r="1" ht="32" customHeight="1">${textCell('A1', 'HƯỚNG DẪN ĐIỀN BIỂU MẪU NHẬP HỒ SƠ — AEGISOPS', 1)}${textCell('B1', '', 1)}${textCell('C1', '', 1)}</row>`,
+    `<row r="2" ht="22" customHeight="1">${textCell('A2', 'Hệ thống hỗ trợ nhập trực tiếp file Excel (.xlsx), CSV (.csv) hoặc JSON (.json) — tối đa 15 hồ sơ/lần', 2)}${textCell('B2', '', 2)}${textCell('C2', '', 2)}</row>`,
+    `<row r="3" ht="8" customHeight="1"/>`,
+    `<row r="4" ht="28" customHeight="1">${textCell('A4', 'Tên cột', 3)}${textCell('B4', 'Yêu cầu', 3)}${textCell('C4', 'Cách điền & Giá trị gợi ý', 3)}</row>`,
+  ];
+
+  guideEntries.forEach(([colName, req, desc], idx) => {
+    const r = 5 + idx;
+    const isOdd = idx % 2 === 1;
+    sheet2Rows.push(
+      `<row r="${r}" ht="26" customHeight="1">${textCell(`A${r}`, colName, isOdd ? 14 : 13)}${textCell(`B${r}`, req, isOdd ? 7 : 5)}${textCell(`C${r}`, desc, isOdd ? 6 : 4)}</row>`
+    );
+  });
+
+  const sheet2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetViews>
+    <sheetView workbookViewId="0"/>
+  </sheetViews>
+  <sheetFormatPr defaultRowHeight="22"/>
+  <cols>
+    <col min="1" max="1" width="28" customWidth="1"/>
+    <col min="2" max="2" width="18" customWidth="1"/>
+    <col min="3" max="3" width="68" customWidth="1"/>
+  </cols>
+  <sheetData>${sheet2Rows.join('')}</sheetData>
+  <mergeCells count="2">
+    <mergeCell ref="A1:C1"/>
+    <mergeCell ref="A2:C2"/>
+  </mergeCells>
+  <pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+  <pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Mẫu Nhập Hồ sơ" sheetId="1" r:id="rId1"/>
+    <sheet name="Hướng dẫn Điền Mẫu" sheetId="2" r:id="rId2"/>
+  </sheets>
+</workbook>`;
+
+  const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  return buildZipArchive([
+    { name: '[Content_Types].xml', data: utf8Encode(contentTypesXml) },
+    { name: '_rels/.rels', data: utf8Encode(rootRelsXml) },
+    { name: 'xl/workbook.xml', data: utf8Encode(workbookXml) },
+    { name: 'xl/_rels/workbook.xml.rels', data: utf8Encode(workbookRelsXml) },
+    { name: 'xl/styles.xml', data: utf8Encode(buildStylesXml()) },
+    { name: 'xl/worksheets/sheet1.xml', data: utf8Encode(sheet1Xml) },
+    { name: 'xl/worksheets/sheet2.xml', data: utf8Encode(sheet2Xml) },
+  ]);
+};

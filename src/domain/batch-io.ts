@@ -11,6 +11,8 @@ const parseCsvLines = (raw: string): string[][] => {
   let currentCell = '';
   let inQuotes = false;
   const clean = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const firstLine = clean.split('\n')[0] ?? '';
+  const delimiter = !firstLine.includes(',') && firstLine.includes(';') ? ';' : ',';
 
   for (let i = 0; i < clean.length; i += 1) {
     const ch = clean[i]!;
@@ -21,7 +23,7 @@ const parseCsvLines = (raw: string): string[][] => {
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (ch === ',' && !inQuotes) {
+    } else if (ch === delimiter && !inQuotes) {
       currentRow.push(currentCell.trim());
       currentCell = '';
     } else if (ch === '\n' && !inQuotes) {

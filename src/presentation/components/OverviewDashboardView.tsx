@@ -21,9 +21,12 @@ import {
   Upload,
   UserCheck,
 } from 'lucide-react';
-import { generateSampleBatchCsv } from '@/domain/batch-io';
 import { computeDashboardKpiMetrics } from '@/domain/dashboard-kpis';
-import { exportCasesToXlsxBytes } from '@/presentation/utils/excel-exporter';
+import {
+  exportCasesToXlsxBytes,
+  exportSampleTemplateXlsxBytes,
+} from '@/presentation/utils/excel-exporter';
+import { parseXlsxBytesToJsonPayload } from '@/presentation/utils/excel-importer';
 import type {
   Account,
   AuditLogEntry,
@@ -120,6 +123,7 @@ export const OverviewDashboardView = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [showDetailsPanel, setShowDetailsPanel] = useState(false);
   const [detailsTab, setDetailsTab] = useState<'SHADOW' | 'ARCHITECTURE'>('SHADOW');
+  const [importErrorVi, setImportErrorVi] = useState<string | null>(null);
 
   const kpi = computeDashboardKpiMetrics({
     alerts,
@@ -328,25 +332,46 @@ export const OverviewDashboardView = ({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".csv,.json,text/csv,application/json"
+                  accept=".xlsx,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json"
                   className="hidden"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    const text = await file.text();
-                    await onImportBatchFile(text, file.name);
-                    e.target.value = '';
+                    setImportErrorVi(null);
+                    try {
+                      if (file.name.toLowerCase().endsWith('.xlsx')) {
+                        const bytes = new Uint8Array(await file.arrayBuffer());
+                        const jsonPayload = await parseXlsxBytesToJsonPayload(bytes);
+                        await onImportBatchFile(
+                          jsonPayload,
+                          file.name.replace(/\.xlsx$/i, '.json')
+                        );
+                      } else {
+                        const text = await file.text();
+                        await onImportBatchFile(text, file.name);
+                      }
+                    } catch (err) {
+                      setImportErrorVi(
+                        err instanceof Error
+                          ? err.message
+                          : 'Không thể đọc file Excel/CSV. Vui lòng dùng đúng File mẫu.'
+                      );
+                    } finally {
+                      e.target.value = '';
+                    }
                   }}
                 />
                 <button
                   type="button"
                   disabled={isImportingBatch}
                   onClick={() => fileInputRef.current?.click()}
-                  title="Nhập hàng loạt vụ việc từ file .CSV hoặc .JSON"
+                  title="Nhập hàng loạt vụ việc từ file Excel (.xlsx), CSV (.csv) hoặc JSON (.json)"
                   className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
                 >
                   <Upload className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="hidden md:inline">{isImportingBatch ? 'Đang nạp...' : 'Nhập CSV'}</span>
+                  <span className="hidden md:inline">
+                    {isImportingBatch ? 'Đang nạp...' : 'Nhập Excel/CSV'}
+                  </span>
                 </button>
               </>
             )}
@@ -355,12 +380,12 @@ export const OverviewDashboardView = ({
               type="button"
               onClick={() =>
                 triggerDownload(
-                  generateSampleBatchCsv(),
-                  'AegisOps_Batch_Template.csv',
-                  'text/csv;charset=utf-8;'
+                  exportSampleTemplateXlsxBytes(),
+                  'AegisOps_File_Mau_Nhap_Ho_So.xlsx',
+                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                 )
               }
-              title="Tải file CSV mẫu"
+              title="Tải file Excel mẫu chuẩn cột & hàng kèm hướng dẫn điền"
               className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-slate-400" />
@@ -387,6 +412,12 @@ export const OverviewDashboardView = ({
             </button>
           </div>
         </div>
+
+        {importErrorVi && (
+          <div className="px-3 py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs">
+            {importErrorVi}
+          </div>
+        )}
 
         {/* Clean Monochrome Inline Filter Pills (Replaces the Global Rainbow Tag Box) */}
         {tagOptions.length > 0 && onSelectTagFilter && (

@@ -9,7 +9,13 @@ import {
   SEED_EVIDENCES,
   SEED_TRANSACTIONS,
 } from '@/infrastructure/seed-scenarios';
-import { exportCasesToXlsxBytes } from '@/presentation/utils/excel-exporter';
+import {
+  exportCasesToXlsxBytes,
+  exportSampleTemplateXlsxBytes,
+} from '@/presentation/utils/excel-exporter';
+import { parseXlsxBytesToJsonPayload } from '@/presentation/utils/excel-importer';
+import { parseBatchCasesPayload } from '@/domain/batch-io';
+import { evaluateLiveCaseInputPreview } from '@/domain/sandbox-synthesizer';
 import type { ForensicSuiteOutput } from '@/domain/types';
 
 describe('OOXML Excel (.xlsx) exporter', () => {
@@ -62,5 +68,34 @@ describe('OOXML Excel (.xlsx) exporter', () => {
     expect(decoded).toContain('1903999888777');
     // Formula injection neutralized with leading apostrophe
     expect(decoded).toContain("&apos;=HYPERLINK");
+  });
+
+  it('round-trips the formatted Vietnamese Excel template (.xlsx) back into valid batch cases with exact risk scores', async () => {
+    const templateBytes = exportSampleTemplateXlsxBytes();
+    const jsonPayload = await parseXlsxBytesToJsonPayload(templateBytes);
+    const parsed = parseBatchCasesPayload(jsonPayload, 'AegisOps_File_Mau_Nhap_Ho_So.json');
+
+    expect(parsed.warnings).toEqual([]);
+    expect(parsed.specs).toHaveLength(3);
+
+    const scores = parsed.specs.map((s) => evaluateLiveCaseInputPreview(s));
+    expect(scores[0]?.riskScore).toBeGreaterThanOrEqual(80);
+    expect(scores[0]?.classification).toBe('CONFIRMED_APP_SCAM');
+    expect(scores[1]?.riskScore).toBeGreaterThanOrEqual(80);
+    expect(scores[1]?.classification).toBe('CONFIRMED_ATO_MULE');
+    expect(scores[2]?.riskScore).toBeLessThan(30);
+    expect(scores[2]?.classification).toBe('FALSE_POSITIVE_SAFE');
+  });
+
+  it('supports semicolon-delimited CSV saved by Vietnamese Excel', () => {
+    const semiCsv =
+      '\uFEFFcustomTitle;amountVnd;recipientAccountNumber;recipientAccountType\n' +
+      '"Test Semi Safe";15000000;1188999000888;TRUSTED_INSTITUTION';
+    const parsed = parseBatchCasesPayload(semiCsv, 'vi-excel.csv');
+    expect(parsed.warnings).toEqual([]);
+    expect(parsed.specs).toHaveLength(1);
+    expect(parsed.specs[0]?.customTitle).toBe('Test Semi Safe');
+    expect(parsed.specs[0]?.amountVnd).toBe(15_000_000);
+    expect(parsed.specs[0]?.recipientAccountType).toBe('TRUSTED_INSTITUTION');
   });
 });
